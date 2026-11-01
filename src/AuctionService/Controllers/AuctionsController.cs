@@ -62,6 +62,11 @@ public class AuctionsController(AuctionDbContext context) : ControllerBase
 
         if (auction == null) return NotFound();
 
+        if (updateAuctionDto.Make == "Foo")
+        {
+            throw new Exception("Bar");
+        }
+
         if (auction.CurrentHighBid > 0)
         {
             return BadRequest("Cannot update an auction that has bids");
