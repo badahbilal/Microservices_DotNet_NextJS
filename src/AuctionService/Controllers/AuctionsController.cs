@@ -19,4 +19,17 @@ public class AuctionsController(AuctionDbContext context) : ControllerBase
             .ProjectToType<AuctionDto>()
             .ToListAsync();
     }
+
+    [HttpGet("{id}")]
+    public async Task<ActionResult<AuctionDto>> GetAuctionById(string id)
+    {
+        var auction = await context.Auctions
+            .Where(x => x.Id == id)
+            .ProjectToType<AuctionDto>()
+            .FirstOrDefaultAsync();
+
+        if (auction == null) return NotFound();
+
+        return auction;
+    }
 }
