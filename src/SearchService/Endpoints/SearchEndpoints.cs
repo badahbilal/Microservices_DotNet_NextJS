@@ -9,12 +9,55 @@ public static class SearchEndpoints
         MeilisearchClient client,
         string? searchTerm,
         int pageNumber = 1,
-        int pageSize = 10)
+        int pageSize = 10,
+        string? seller = null,
+        string? winner = null,
+        string? orderBy = null,
+        string? filterBy = null)
     {
+        var filters = new List<string>();
+
+        if (!string.IsNullOrEmpty(seller))
+        {
+            filters.Add($"seller = {seller}");
+        }
+
+        if (!string.IsNullOrEmpty(winner))
+        {
+            filters.Add($"winner = {winner}");
+        }
+
+        if (!string.IsNullOrEmpty(filterBy))
+        {
+            var now = DateTime.UtcNow;
+            string? dateFilter = filterBy switch
+            {
+                "live" => $"auctionEnd > \"{now:O}\"",
+                "finished" => $"auctionEnd < \"{now:O}\"",
+                "endingSoon" => $"auctionEnd > \"{now:O}\" AND auctionEnd < \"{now.AddHours(6):O}\"",
+                _ => null
+            };
+
+            if (dateFilter != null)
+            {
+                filters.Add(dateFilter);
+            }
+        }
+
+        List<string>? sort = orderBy switch
+        {
+            "make" => ["make:asc", "model:asc"],
+            "new" => ["createdAt:desc"],
+            "endingSoon" => ["auctionEnd:asc"],
+            _ => null
+        };
+
         var query = new SearchQuery
         {
             Page = pageNumber < 1 ? 1 : pageNumber,
-            HitsPerPage = pageSize > 50 ? 50 : pageSize
+            HitsPerPage = pageSize > 50 ? 50 : pageSize,
+            Filter = filters.Count > 0 ? string.Join(" AND ", filters) : null,
+            Sort = sort
         };
 
         var result = (PaginatedSearchResult<Item>)await client.Index("items")

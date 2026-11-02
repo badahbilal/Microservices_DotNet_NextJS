@@ -52,19 +52,6 @@ public static class DbInitializer
 
     private static async Task<bool> IndexHasDocuments(MeilisearchClient client)
     {
-        /*
-        var indexesDe = await client.GetAllIndexesAsync();
-        foreach (var index in indexesDe.Results) // Or 'indexes' depending on SDK version
-        {
-            // Triggers the deletion of all documents in this index
-            var task = await client.Index(index.Uid).DeleteAllDocumentsAsync();
-
-            // Wait for Meilisearch to finish processing the deletion task
-            await client.WaitForTaskAsync(task.TaskUid);
-        }
-        return true;
-        */
-
         var indexes = await client.GetAllIndexesAsync();
         if (indexes.Results.All(i => i.Uid != IndexUid)) return false;
 
@@ -72,4 +59,3 @@ public static class DbInitializer
         return stats.NumberOfDocuments > 0;
     }
 }
-
