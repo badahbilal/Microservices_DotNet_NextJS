@@ -1,4 +1,5 @@
 using Meilisearch;
+using SearchService.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,5 +18,14 @@ builder.Services.AddSingleton(sp =>
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+
+try
+{
+    await DbInitializer.InitDb(app);
+}
+catch (Exception ex)
+{
+    Console.WriteLine($"Failed to seed search: {ex.Message}");
+}
 
 app.Run();
