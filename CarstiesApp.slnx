@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AuctionService/AuctionService.csproj" Id="f9f041f4-61a3-4b11-8d0a-c8bac65c4714" />
+    <Project Path="src/SearchService/SearchService.csproj" />
   </Folder>
 </Solution>
