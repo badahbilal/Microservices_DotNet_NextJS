@@ -1,6 +1,7 @@
 using Meilisearch;
 using SearchService.Data;
 using SearchService.Endpoints;
+using SearchService.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +16,8 @@ builder.Services.AddSingleton(sp =>
         config["Meilisearch:ApiKey"]
     );
 });
+
+builder.Services.AddHttpClient<AuctionServiceHttpClient>();
 
 var app = builder.Build();
 

@@ -1,3 +1,4 @@
+using System.Globalization;
 using AuctionService.Data;
 using AuctionService.DTOs;
 using AuctionService.Entities;
@@ -12,9 +13,25 @@ namespace AuctionService.Controllers;
 public class AuctionsController(AuctionDbContext context) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<List<AuctionDto>>> GetAuctions()
+    public async Task<ActionResult<List<AuctionDto>>> GetAuctions(string? date)
     {
-        return await context.Auctions
+        var query = context.Auctions.AsQueryable();
+
+        if (!string.IsNullOrEmpty(date))
+        {
+            if (!DateTime.TryParse(
+                date,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal,
+                out var parsedDate))
+            {
+                return BadRequest("Invalid date");
+            }
+
+            query = query.Where(x => x.UpdatedAt > parsedDate);
+        }
+
+        return await query
             .OrderBy(x => x.Item.Make)
             .ThenBy(x => x.Item.Model)
             .ProjectToType<AuctionDto>()
@@ -75,6 +92,8 @@ public class AuctionsController(AuctionDbContext context) : ControllerBase
         // TODO: check seller == user
 
         updateAuctionDto.Adapt(auction.Item);
+
+        auction.UpdatedAt = DateTime.UtcNow;
 
         await context.SaveChangesAsync();
 
