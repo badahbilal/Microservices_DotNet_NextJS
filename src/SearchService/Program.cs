@@ -17,7 +17,18 @@ builder.Services.AddSingleton(sp =>
     );
 });
 
-builder.Services.AddHttpClient<AuctionServiceHttpClient>();
+builder.Services.AddHttpClient<AuctionServiceHttpClient>()
+    .AddStandardResilienceHandler(options =>
+    {
+        options.TotalRequestTimeout.Timeout = TimeSpan.FromMinutes(3);
+        options.Retry.MaxRetryAttempts = 5;
+        options.Retry.Delay = TimeSpan.FromSeconds(10);
+        options.Retry.OnRetry = args =>
+        {
+            Console.WriteLine($"AuctionService unavailable. Retry {args.AttemptNumber + 1}/5");
+            return ValueTask.CompletedTask;
+        };
+    });
 
 var app = builder.Build();
 
@@ -27,11 +38,23 @@ app.MapGet("api/search", SearchEndpoints.GetSearchResults);
 
 try
 {
-    await DbInitializer.InitDb(app);
+    await DbInitializer.ConfigureIndex(app);
 }
 catch (Exception ex)
 {
-    Console.WriteLine($"Failed to seed search: {ex.Message}");
+    Console.WriteLine($"Failed to configure index: {ex.Message}");
 }
+
+_ = Task.Run(async () =>
+{
+    try
+    {
+        await DbInitializer.FetchMissingAuctions(app);
+    }
+    catch (Exception ex)
+    {
+        Console.WriteLine($"Failed to seed search: {ex.Message}");
+    }
+});
 
 app.Run();
