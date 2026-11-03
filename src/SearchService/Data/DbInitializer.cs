@@ -1,6 +1,6 @@
-using System.Text.Json;
 using Meilisearch;
 using SearchService.Models;
+using SearchService.Services;
 
 namespace SearchService.Data;
 
@@ -11,33 +11,7 @@ public static class DbInitializer
     public static async Task InitDb(WebApplication app)
     {
         var client = app.Services.GetRequiredService<MeilisearchClient>();
-
-        if (await IndexHasDocuments(client))
-        {
-            Console.WriteLine("Search index already has documents - seeding skipped");
-            return;
-        }
-
-        var path = Path.Combine(AppContext.BaseDirectory, "Data", "auctions.json");
-        if (!File.Exists(path))
-        {
-            Console.WriteLine($"Auctions file not found at: {path}");
-            return;
-        }
-
-        await using var stream = File.OpenRead(path);
-        var options = new JsonSerializerOptions { PropertyNameCaseInsensitive = true };
-        var items = await JsonSerializer.DeserializeAsync<List<Item>>(stream, options);
-
-        if (items == null || items.Count == 0)
-        {
-            Console.WriteLine("No items found - seeding skipped");
-            return;
-        }
-
         var index = client.Index(IndexUid);
-        var addTask = await index.AddDocumentsAsync(items, primaryKey: "id");
-        await client.WaitForTaskAsync(addTask.TaskUid);
 
         var settingsTask = await index.UpdateSettingsAsync(new Settings
         {
@@ -47,15 +21,20 @@ public static class DbInitializer
         });
         await client.WaitForTaskAsync(settingsTask.TaskUid);
 
-        Console.WriteLine($"Search index populated with {items?.Count} items");
-    }
+        using var scope = app.Services.CreateScope();
+        var auctionService = scope.ServiceProvider.GetRequiredService<AuctionServiceHttpClient>();
 
-    private static async Task<bool> IndexHasDocuments(MeilisearchClient client)
-    {
-        var indexes = await client.GetAllIndexesAsync();
-        if (indexes.Results.All(i => i.Uid != IndexUid)) return false;
+        var items = await auctionService.GetItemsForSearch();
 
-        var stats = await client.Index(IndexUid).GetStatsAsync();
-        return stats.NumberOfDocuments > 0;
+        if (items.Count == 0)
+        {
+            Console.WriteLine("Search index is up to date with the auction service");
+            return;
+        }
+
+        var addTask = await index.AddDocumentsAsync(items, primaryKey: "id");
+        await client.WaitForTaskAsync(addTask.TaskUid);
+
+        Console.WriteLine($"Search index populated with {items.Count} items");
     }
 }
