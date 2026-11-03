@@ -70,4 +70,19 @@ public static class SearchEndpoints
             totalCount = result.TotalHits
         });
     }
+
+    public static async Task<IResult> GetAuctionById(
+        MeilisearchClient client,
+        string id)
+    {
+        try
+        {
+            var result = await client.Index("items").GetDocumentAsync<Item>(id);
+            return Results.Ok(result);
+        }
+        catch (MeilisearchApiError ex) when (ex.Code == "document_not_found")
+        {
+            return Results.NotFound();
+        }
+    }
 }
