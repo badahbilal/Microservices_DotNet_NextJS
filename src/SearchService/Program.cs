@@ -2,10 +2,22 @@ using Meilisearch;
 using SearchService.Data;
 using SearchService.Endpoints;
 using SearchService.Services;
+using Wolverine;
+using Wolverine.RabbitMQ;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+
+builder.Host.UseWolverine(opts =>
+{
+    opts.UseRabbitMq(rabbit =>
+    {
+        rabbit.HostName = builder.Configuration["RabbitMQ:Host"] ?? "localhost";
+        rabbit.UserName = builder.Configuration["RabbitMQ:Username"] ?? "guest";
+        rabbit.Password = builder.Configuration["RabbitMQ:Password"] ?? "guest";
+    }).AutoProvision();
+});
 
 // Register MeilisearchClient as a singleton
 builder.Services.AddSingleton(sp =>
