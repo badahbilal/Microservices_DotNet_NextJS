@@ -1,9 +1,12 @@
+using Mapster;
 using Meilisearch;
 using SearchService.Data;
 using SearchService.Endpoints;
 using SearchService.Services;
 using Wolverine;
 using Wolverine.RabbitMQ;
+
+TypeAdapterConfig.GlobalSettings.Scan(typeof(Program).Assembly);
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -16,7 +19,17 @@ builder.Host.UseWolverine(opts =>
         rabbit.HostName = builder.Configuration["RabbitMQ:Host"] ?? "localhost";
         rabbit.UserName = builder.Configuration["RabbitMQ:Username"] ?? "guest";
         rabbit.Password = builder.Configuration["RabbitMQ:Password"] ?? "guest";
-    }).AutoProvision();
+    })
+    .DeclareExchange("auction-created", ex =>
+    {
+        ex.ExchangeType = ExchangeType.Fanout;
+    })
+    .BindExchange("auction-created")
+        .ToQueue("search-auction-created")
+    .AutoProvision();
+
+    // Listen to queue
+    opts.ListenToRabbitQueue("search-auction-created");
 });
 
 // Register MeilisearchClient as a singleton
