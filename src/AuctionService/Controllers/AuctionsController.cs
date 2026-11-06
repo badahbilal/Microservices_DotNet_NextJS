@@ -102,7 +102,13 @@ public class AuctionsController(
 
         auction.UpdatedAt = DateTime.UtcNow;
 
-        await context.SaveChangesAsync();
+        var auctionUpdated = auction.Item.Adapt<AuctionUpdated>();
+
+        auctionUpdated.Id = id;
+
+        await outbox.PublishAsync(auctionUpdated);
+
+        await outbox.SaveChangesAndFlushMessagesAsync();
 
         return NoContent();
     }
@@ -120,7 +126,9 @@ public class AuctionsController(
 
         context.Auctions.Remove(auction);
 
-        await context.SaveChangesAsync();
+        await outbox.PublishAsync(new AuctionDeleted { Id = auction.Id });
+    
+        await outbox.SaveChangesAndFlushMessagesAsync();
 
         return NoContent();
     }

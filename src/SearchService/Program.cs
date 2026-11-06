@@ -30,16 +30,18 @@ builder.Host.UseWolverine(opts =>
         rabbit.UserName = builder.Configuration["RabbitMQ:Username"] ?? "guest";
         rabbit.Password = builder.Configuration["RabbitMQ:Password"] ?? "guest";
     })
-    .DeclareExchange("auction-created", ex =>
-    {
-        ex.ExchangeType = ExchangeType.Fanout;
-    })
-    .BindExchange("auction-created")
-        .ToQueue("search-auction-created")
+    .DeclareExchange("auction-created", ex => { ex.ExchangeType = ExchangeType.Fanout; })
+        .BindExchange("auction-created").ToQueue("search-auction-created")
+    .DeclareExchange("auction-updated", ex => { ex.ExchangeType = ExchangeType.Fanout; })
+        .BindExchange("auction-updated").ToQueue("search-auction-updated")
+    .DeclareExchange("auction-deleted", ex => { ex.ExchangeType = ExchangeType.Fanout; })
+        .BindExchange("auction-deleted").ToQueue("search-auction-deleted")
     .AutoProvision();
 
     // Listen to queue
     opts.ListenToRabbitQueue("search-auction-created");
+    opts.ListenToRabbitQueue("search-auction-updated");
+    opts.ListenToRabbitQueue("search-auction-deleted");
 });
 
 // Register MeilisearchClient as a singleton
