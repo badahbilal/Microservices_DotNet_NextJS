@@ -6,7 +6,7 @@ using Contracts;
 using Mapster;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Wolverine;
+using Wolverine.EntityFrameworkCore;
 
 namespace AuctionService.Controllers;
 
@@ -14,7 +14,7 @@ namespace AuctionService.Controllers;
 [Route("api/[controller]")]
 public class AuctionsController(
     AuctionDbContext context,
-    IMessageBus bus) : ControllerBase
+    IDbContextOutbox<AuctionDbContext> outbox) : ControllerBase
 {
     [HttpGet]
     public async Task<ActionResult<List<AuctionDto>>> GetAuctions(string? date)
@@ -65,11 +65,11 @@ public class AuctionsController(
 
         context.Auctions.Add(auction);
 
-        await context.SaveChangesAsync();
-
         var newAuction = auction.Adapt<AuctionDto>();
 
-        await bus.PublishAsync(newAuction.Adapt<AuctionCreated>());
+        await outbox.PublishAsync(newAuction.Adapt<AuctionCreated>());
+
+        await outbox.SaveChangesAndFlushMessagesAsync();
 
         return CreatedAtAction(
             nameof(GetAuctionById),
