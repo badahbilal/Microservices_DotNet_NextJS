@@ -38,6 +38,8 @@ builder.Host.UseWolverine(opts =>
 
     opts.PublishMessage<AuctionCreated>()
         .ToRabbitExchange("auction-created");
+
+    opts.ListenToRabbitQueue("wolverine-dead-letter-queue");
 });
 
 builder.Services.AddControllers();

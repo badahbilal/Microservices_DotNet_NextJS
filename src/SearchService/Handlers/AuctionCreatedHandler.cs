@@ -11,6 +11,11 @@ public class AuctionCreatedHandler
 
     public async Task Handle(AuctionCreated message, MeilisearchClient client)
     {
+        if (message.Make == "FailAlways")
+        {
+            throw new TransientSearchException($"Simulated always failure for message {message.Id}");
+        }
+
         if (message.Make == "FailOnce" && FailedOnce.Add(message.Id))
         {
             throw new TransientSearchException($"Simulated failure for message {message.Id}");
