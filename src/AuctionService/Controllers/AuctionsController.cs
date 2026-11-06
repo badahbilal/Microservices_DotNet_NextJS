@@ -102,11 +102,7 @@ public class AuctionsController(
 
         auction.UpdatedAt = DateTime.UtcNow;
 
-        var auctionUpdated = auction.Item.Adapt<AuctionUpdated>();
-
-        auctionUpdated.Id = id;
-
-        await outbox.PublishAsync(auctionUpdated);
+        await outbox.PublishAsync(auction.Adapt<AuctionUpdated>());
 
         await outbox.SaveChangesAndFlushMessagesAsync();
 
