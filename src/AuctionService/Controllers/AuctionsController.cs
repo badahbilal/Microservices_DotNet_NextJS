@@ -4,6 +4,7 @@ using AuctionService.DTOs;
 using AuctionService.Entities;
 using Contracts;
 using Mapster;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Wolverine.EntityFrameworkCore;
@@ -55,13 +56,14 @@ public class AuctionsController(
         return auction;
     }
 
+    [Authorize]
     [HttpPost]
     public async Task<ActionResult<AuctionDto>> CreateAuction(CreateAuctionDto createAuctionDto)
     {
         var auction = createAuctionDto.Adapt<Auction>();
 
-        // TODO: add current user as seller
-        auction.Seller = "todo: seller";
+        auction.Seller = User.Identity?.Name
+            ?? throw new Exception("User has not been authenticated");
 
         context.Auctions.Add(auction);
 
@@ -77,6 +79,7 @@ public class AuctionsController(
             newAuction);
     }
 
+    [Authorize]
     [HttpPut("{id}")]
     public async Task<ActionResult> UpdateAuction(string id, UpdateAuctionDto updateAuctionDto)
     {
@@ -96,7 +99,7 @@ public class AuctionsController(
             return BadRequest("Cannot update an auction that has bids");
         }
 
-        // TODO: check seller == user
+        if (auction.Seller != User.Identity?.Name) return Forbid();
 
         updateAuctionDto.Adapt(auction.Item);
 
@@ -109,6 +112,7 @@ public class AuctionsController(
         return NoContent();
     }
 
+    [Authorize]
     [HttpDelete("{id}")]
     public async Task<ActionResult> DeleteAuction(string id)
     {
@@ -118,7 +122,7 @@ public class AuctionsController(
 
         if (auction.CurrentHighBid > 0) return BadRequest("Cannot delete auction that has bids");
 
-        // TODO: check seller == user.Identity.Name
+        if (auction.Seller != User.Identity?.Name) return Forbid();
 
         context.Auctions.Remove(auction);
 
@@ -127,5 +131,13 @@ public class AuctionsController(
         await outbox.SaveChangesAndFlushMessagesAsync();
 
         return NoContent();
+    }
+    
+    [Authorize]
+    [HttpPost("test")]
+    public ActionResult<string> AuthTest()
+    {
+        var name = User.Identity?.Name;
+        return Ok($"{name} has been authenticated");
     }
 }
