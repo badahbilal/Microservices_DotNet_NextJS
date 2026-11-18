@@ -36,12 +36,18 @@ builder.Host.UseWolverine(opts =>
         .BindExchange("auction-updated").ToQueue("search-auction-updated")
     .DeclareExchange("auction-deleted", ex => { ex.ExchangeType = ExchangeType.Fanout; })
         .BindExchange("auction-deleted").ToQueue("search-auction-deleted")
+    .DeclareExchange("auction-finished", ex => { ex.ExchangeType = ExchangeType.Fanout; })
+        .BindExchange("auction-finished").ToQueue("search-auction-finished")
+    .DeclareExchange("bid-placed", ex => { ex.ExchangeType = ExchangeType.Fanout; })
+        .BindExchange("bid-placed").ToQueue("search-bid-placed")
     .AutoProvision();
 
     // Listen to queue
     opts.ListenToRabbitQueue("search-auction-created");
     opts.ListenToRabbitQueue("search-auction-updated");
     opts.ListenToRabbitQueue("search-auction-deleted");
+    opts.ListenToRabbitQueue("search-auction-finished");
+    opts.ListenToRabbitQueue("search-bid-placed");
 });
 
 // Register MeilisearchClient as a singleton
