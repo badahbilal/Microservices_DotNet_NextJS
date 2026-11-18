@@ -43,6 +43,23 @@ services:
     depends_on:
       - postgres
       - rabbitmq
+  search-svc:
+    image: badah/search-service:latest
+    build:
+      context: .
+      dockerfile: src/SearchService/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - RabbitMQ__Host=rabbitmq
+      - AuctionServiceUrl=http://auction-svc
+      - Meilisearch__Url=http://meilisearch:7700
+      - Meilisearch__ApiKey=masterkey
+    ports:
+      - 4002:80
+    depends_on:
+      - meilisearch
+      - rabbitmq
 volumes:
   postgres_data:
   meilisearch_data:
