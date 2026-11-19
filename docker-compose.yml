@@ -69,8 +69,11 @@ services:
       - ASPNETCORE_ENVIRONMENT=Development
       - ASPNETCORE_URLS=http://+:80
       - ConnectionStrings__DefaultConnection=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=identity
+      - IdentityServer__IssuerUri=http://localhost:5001
     ports:
       - 5001:80
+    volumes:
+      - id_data:/app/keys
     depends_on:
       - postgres
   gateway-svc:
@@ -87,3 +90,4 @@ volumes:
   postgres_data:
   meilisearch_data:
   rabbitmq_data:
+  id_data:
