@@ -6,4 +6,7 @@
     <Project Path="src/IdentityService/IdentityService.csproj" />
     <Project Path="src/SearchService/SearchService.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AuctionService.Tests/AuctionService.Tests.csproj" Id="e3dc948d-8647-4ab9-9073-c5df0eb5df85" />
+  </Folder>
 </Solution>
