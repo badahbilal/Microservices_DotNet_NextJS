@@ -7,6 +7,12 @@ const nextConfig: NextConfig = {
       fullUrl: true,
     },
   },
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "cdn.pixabay.com" },
+      { protocol: "https", hostname: "loremflickr.com" },
+    ],
+  },
   reactCompiler: true,
   turbopack: {
     rules: {
