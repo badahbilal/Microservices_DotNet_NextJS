@@ -27,7 +27,7 @@ public class Auction
 
     public Status Status { get; set; } = Status.Live;
 
-    public Item Item { get; set; } = null!;
+    public required Item Item { get; set; }
 
 
     public bool HasReservePrice() => ReservePrice > 0;
