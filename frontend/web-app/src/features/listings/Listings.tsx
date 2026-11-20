@@ -1,3 +1,5 @@
+import AuctionCard from "./AuctionCard";
+
 async function getListings() {
   const res = await fetch("http://localhost:6001/search");
 
@@ -10,8 +12,11 @@ export default async function Listings() {
   const data = await getListings();
 
   return (
-    <div>
-      <pre>{JSON.stringify(data.results, null, 2)}</pre>
+    <div className="grid grid-cols-4 gap-6">
+      {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
+      {data.results.map((auction: any) => (
+        <AuctionCard auction={auction} key={auction.id} />
+      ))}
     </div>
   );
 }
