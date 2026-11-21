@@ -1,11 +1,11 @@
 import { Card, CardContent } from "@/components/ui/card";
+import { Auction } from "@/lib/types";
 import Link from "next/link";
 import CarImage from "./CarImage";
 import CountdownTimer from "./CountdownTimer";
 
 type Props = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  auction: any;
+  auction: Auction;
 };
 
 export default function AuctionCard({ auction }: Props) {
