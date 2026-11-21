@@ -1,6 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
-import Image from "next/image";
 import Link from "next/link";
+import CarImage from "./CarImage";
 import CountdownTimer from "./CountdownTimer";
 
 type Props = {
@@ -13,15 +13,7 @@ export default function AuctionCard({ auction }: Props) {
     <Link href={`/listings/${auction.id}`}>
       <Card className="relative mx-auto w-full pt-0">
         <div className="relative">
-          <Image
-            src={auction.imageUrl}
-            alt="Image of car"
-            width={400}
-            height={400}
-            className="object-cover aspect-16/10 border-b border-muted-foreground/20"
-            priority
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          />
+          <CarImage imageUrl={auction.imageUrl} />
           <div className="absolute bottom-2 left-2">
             <CountdownTimer auctionEnd={auction.auctionEnd} />
           </div>
