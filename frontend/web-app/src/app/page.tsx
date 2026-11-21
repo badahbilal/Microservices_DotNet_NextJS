@@ -6,7 +6,8 @@ export default async function Home(props: PageProps<"/">) {
   const searchParams = await props.searchParams;
   const page = Number(searchParams["pageNumber"] || 1);
   const pageSize = Number(searchParams["pageSize"] || 8);
-  const data = await getListings(page, pageSize);
+  const searchTerm = searchParams["searchTerm"];
+  const data = await getListings(page, pageSize, searchTerm);
 
   return (
     <div>
