@@ -12,12 +12,12 @@ import {
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 type Props = {
-  page?: number;
-  pageSize?: number;
-  totalCount?: number;
+  page: number;
+  pageSize: number;
+  totalCount: number;
 };
 
-export function AppPagination({ page = 1, pageSize = 4, totalCount = 0 }: Props) {
+export function AppPagination({ page, pageSize, totalCount }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
