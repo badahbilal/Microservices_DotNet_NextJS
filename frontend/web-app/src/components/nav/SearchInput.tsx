@@ -15,9 +15,14 @@ export default function SearchInput() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [value, setValue] = useState(
-    () => searchParams.get("searchTerm") || ""
-  );
+  const urlSearchTerm = searchParams.get("searchTerm") || "";
+  const [value, setValue] = useState(urlSearchTerm);
+  const [prevSearchTerm, setPrevSearchTerm] = useState(urlSearchTerm);
+
+  if (urlSearchTerm !== prevSearchTerm) {
+    setPrevSearchTerm(urlSearchTerm);
+    setValue(urlSearchTerm);
+  }
 
   const search = (term: string) => {
     const params = new URLSearchParams(searchParams.toString());

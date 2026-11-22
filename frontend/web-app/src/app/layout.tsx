@@ -18,9 +18,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={cn("font-sans", inter.variable)} suppressHydrationWarning>
-      <body className="bg-muted">
+      <body className="bg-muted min-h-screen flex flex-col">
         <Navbar />
-        <main className="container mx-auto mt-8">
+        <main className="container mx-auto mt-8 flex flex-1 flex-col">
           {children}
         </main>
       </body>
