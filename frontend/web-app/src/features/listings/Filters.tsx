@@ -10,6 +10,7 @@ import {
   OctagonPause,
   Timer,
 } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 const orderButtons = [
   { label: "Alphabetical", icon: ArrowDownAZ, value: "make" },
@@ -24,6 +25,27 @@ const filterButtons = [
 ];
 
 export default function Filters() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const activeOrderBy = searchParams.get("orderBy") || "endingSoon";
+  const activeFilterBy = searchParams.get("filterBy") || "live";
+
+  const setParams = (key: "orderBy" | "filterBy", value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    const current = params.get(key);
+
+    if (current === value) {
+      params.delete(key);
+    } else {
+      params.set(key, value);
+    }
+
+    params.set("pageNumber", "1");
+    router.push(`${pathname}?${params.toString()}`);
+  };
+
   return (
     <div className="flex justify-between items-center p-4 border-b border-muted-foreground mb-4 -mt-4">
       <div className="text-2xl font-semibold">All listings</div>
@@ -34,7 +56,11 @@ export default function Filters() {
         </span>
         <ButtonGroup>
           {filterButtons.map(({ label, icon: Icon, value }) => (
-            <Button key={value} variant="outline">
+            <Button
+              key={value}
+              variant={activeFilterBy === value ? "default" : "outline"}
+              onClick={() => setParams("filterBy", value)}
+            >
               <Icon />
               {label}
             </Button>
@@ -48,7 +74,11 @@ export default function Filters() {
         </span>
         <ButtonGroup>
           {orderButtons.map(({ label, icon: Icon, value }) => (
-            <Button key={value} variant="outline">
+            <Button
+              key={value}
+              variant={activeOrderBy === value ? "default" : "outline"}
+              onClick={() => setParams("orderBy", value)}
+            >
               <Icon />
               {label}
             </Button>
