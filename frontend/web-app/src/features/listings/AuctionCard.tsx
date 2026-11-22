@@ -10,7 +10,10 @@ type Props = {
 
 export default function AuctionCard({ auction }: Props) {
   return (
-    <Link href={`/listings/${auction.id}`}>
+    <Link
+      className="block transition-transform duration-200 hover:-translate-y-1"
+      href={`/listings/${auction.id}`}
+    >
       <Card className="relative mx-auto w-full pt-0">
         <div className="relative">
           <CarImage imageUrl={auction.imageUrl} />

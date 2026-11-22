@@ -1,5 +1,7 @@
 import { Auction, PagedResult } from "@/lib/types";
 
+const baseUrl = process.env.BASE_API_URL || "http://localhost:6001";
+
 export type ListingSearchParams = {
   pageNumber?: string | string[];
   pageSize?: string | string[];
@@ -25,7 +27,15 @@ export async function getListings(
   query.set("orderBy", orderBy?.toString() || "endingSoon");
   query.set("filterBy", filterBy?.toString() || "live");
 
-  const res = await fetch(`http://localhost:6001/search?${query}`);
+  const res = await fetch(`${baseUrl}/search?${query}`);
+
+  if (!res.ok) throw new Error("Failed to fetch data");
+
+  return res.json();
+}
+
+export async function getListingDetails(id: string): Promise<Auction> {
+  const res = await fetch(`${baseUrl}/auctions/${id}`);
 
   if (!res.ok) throw new Error("Failed to fetch data");
 
