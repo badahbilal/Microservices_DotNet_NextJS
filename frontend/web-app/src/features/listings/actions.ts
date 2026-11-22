@@ -1,13 +1,19 @@
 import { Auction, PagedResult } from "@/lib/types";
 
+export type ListingSearchParams = {
+  pageNumber?: string | string[];
+  pageSize?: string | string[];
+  searchTerm?: string | string[];
+};
+
 export async function getListings(
-  pageNumber: number = 1,
-  pageSize: number = 4,
-  searchTerm?: string | string[]
+  params: ListingSearchParams = {}
 ): Promise<PagedResult<Auction>> {
+  const { pageNumber, pageSize, searchTerm } = params;
+
   const query = new URLSearchParams({
-    pageNumber: pageNumber.toString(),
-    pageSize: pageSize.toString(),
+    pageNumber: pageNumber?.toString() || String(1),
+    pageSize: pageSize?.toString() || String(8),
   });
 
   if (searchTerm) {

@@ -5,9 +5,10 @@ import {
   InputGroupAddon,
   InputGroupInput,
 } from "@/components/ui/input-group";
+import { debounce } from "@/lib/utils";
 import { Search } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { ChangeEvent, useState } from "react";
+import { ChangeEvent, useMemo, useState } from "react";
 
 export default function SearchInput() {
   const router = useRouter();
@@ -31,14 +32,20 @@ export default function SearchInput() {
     router.push(`${dest}?${params.toString()}`);
   };
 
+  const debouncedSearch = useMemo(
+    () => debounce(search, 500),
+    [searchParams, pathname]
+  );
+
   const onChange = (e: ChangeEvent<HTMLInputElement>) => {
     const term = e.target.value;
     setValue(term);
 
     if (term === "") {
+      debouncedSearch.cancel();
       search("");
     } else {
-      search(term);
+      debouncedSearch(term);
     }
   };
 
