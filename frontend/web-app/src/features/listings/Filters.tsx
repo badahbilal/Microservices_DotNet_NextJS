@@ -47,7 +47,7 @@ export default function Filters() {
   };
 
   return (
-    <div className="flex justify-between items-center p-4 border-b border-muted-foreground mb-4 -mt-4">
+    <div className="flex justify-between items-center p-3 border-b border-muted-foreground mb-4 -mt-4">
       <div className="text-2xl font-semibold">All listings</div>
 
       <div className="flex items-center gap-3">

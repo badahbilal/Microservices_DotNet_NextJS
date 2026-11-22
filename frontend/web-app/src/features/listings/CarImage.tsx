@@ -24,7 +24,7 @@ export default function CarImage({ imageUrl, thumbnail = true }: Props) {
       className={clsx(
         "object-cover aspect-16/10 border-b border-muted-foreground/20 duration-700 ease-in-out",
         {
-          "opacity-0 scale-110": isLoading,
+          "opacity-0 scale-105": isLoading,
           "opacity-100 scale-100": !isLoading,
           "rounded-xl": !thumbnail,
         }

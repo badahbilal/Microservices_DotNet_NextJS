@@ -7,6 +7,7 @@ import {
 import { getListingDetails } from "@/features/listings/actions";
 import CarImage from "@/features/listings/CarImage";
 import CountdownTimer from "@/features/listings/CountdownTimer";
+import MetaCard from "@/features/listings/details/MetaCard";
 import { notFound } from "next/navigation";
 
 export default async function ListingDetailedPage(
@@ -34,10 +35,19 @@ export default async function ListingDetailedPage(
       <div className="flex gap-6 mt-3">
         <div className="flex w-1/2 flex-col">
           <CarImage imageUrl={auction.imageUrl} thumbnail={false} />
+          <div className="flex flex-col gap-3 mt-3 mb-3">
+            <div className="flex gap-3">
+              <MetaCard label="Mileage" value={auction.mileage} />
+              <MetaCard label="Color" value={auction.color} />
+              <MetaCard label="Year" value={auction.year} />
+              <MetaCard label="Seller" value={auction.seller} />
+            </div>
+            <MetaCard label="Description" value={auction.description} />
+          </div>
         </div>
 
         <div className="flex flex-col w-1/2">
-          <Card className="h-full">
+          <Card className="max-h-[80vh]">
             <CardHeader>
               <CardTitle>Bid panel</CardTitle>
               <CardDescription>Coming soon...</CardDescription>
