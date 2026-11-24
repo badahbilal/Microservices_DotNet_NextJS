@@ -1,4 +1,5 @@
 using Duende.IdentityServer.Models;
+using Microsoft.Extensions.Configuration;
 
 namespace IdentityService;
 
@@ -15,7 +16,7 @@ public static class Config
         new ApiScope("auctionApp", "Auction app full access")
     ];
 
-    public static IEnumerable<Client> Clients =>
+    public static IEnumerable<Client> Clients(IConfiguration config) =>
     [
         new Client
         {
@@ -24,6 +25,16 @@ public static class Config
             AllowedScopes = ["openid", "profile", "auctionApp"],
             AllowedGrantTypes = GrantTypes.ResourceOwnerPassword,
             ClientSecrets = [new Secret("NotASecret".Sha256())]
+        },
+        new Client
+        {
+            ClientId = "nextApp",
+            ClientName = "NextApp Client",
+            ClientSecrets = [new Secret("NotASecret".Sha256())],
+            AllowedGrantTypes = GrantTypes.Code,
+            RedirectUris = [$"{config["ClientApp"]}/api/oauth2/callback/duende"],
+            AllowedScopes = ["openid", "profile", "auctionApp"],
+            AccessTokenLifetime = 3600 * 24 * 30
         }
     ];
 }
