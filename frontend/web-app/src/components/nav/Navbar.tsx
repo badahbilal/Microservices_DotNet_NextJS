@@ -1,5 +1,6 @@
 import { CarFront } from "lucide-react";
 import Link from "next/link";
+import LoginButton from "./LoginButton";
 import SearchInput from "./SearchInput";
 
 export default function Navbar() {
@@ -10,7 +11,7 @@ export default function Navbar() {
         <div>Carsties Auctions</div>
       </Link>
       <SearchInput />
-      <div>Login</div>
+      <LoginButton />
     </header>
   );
 }

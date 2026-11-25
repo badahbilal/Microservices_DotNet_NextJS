@@ -32,7 +32,10 @@ public static class Config
             ClientName = "NextApp Client",
             ClientSecrets = [new Secret("NotASecret".Sha256())],
             AllowedGrantTypes = GrantTypes.Code,
-            RedirectUris = [$"{config["ClientApp"]}/api/oauth2/callback/duende"],
+            RedirectUris = [
+                $"{config["ClientApp"]}/api/auth/callback/duende",
+                $"{config["ClientApp"]}/api/auth/oauth2/callback/duende"
+            ],
             AllowedScopes = ["openid", "profile", "auctionApp"],
             AccessTokenLifetime = 3600 * 24 * 30
         }
