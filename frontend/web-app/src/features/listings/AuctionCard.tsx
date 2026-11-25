@@ -1,5 +1,7 @@
+import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Auction } from "@/lib/types";
+import { User } from "lucide-react";
 import Link from "next/link";
 import CarImage from "./CarImage";
 import CountdownTimer from "./CountdownTimer";
@@ -17,6 +19,10 @@ export default function AuctionCard({ auction }: Props) {
       <Card className="relative mx-auto w-full pt-0">
         <div className="relative">
           <CarImage imageUrl={auction.imageUrl} />
+          <Badge className="absolute top-2 right-2" variant="secondary">
+            <User />
+            {auction.seller}
+          </Badge>
           <div className="absolute bottom-2 left-2">
             <CountdownTimer auctionEnd={auction.auctionEnd} />
           </div>

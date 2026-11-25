@@ -8,12 +8,15 @@ export type ListingSearchParams = {
   searchTerm?: string | string[];
   orderBy?: string | string[];
   filterBy?: string | string[];
+  seller?: string;
+  winner?: string;
 };
 
 export async function getListings(
   params: ListingSearchParams = {}
 ): Promise<PagedResult<Auction>> {
-  const { pageNumber, pageSize, searchTerm, orderBy, filterBy } = params;
+  const { pageNumber, pageSize, searchTerm, orderBy, filterBy, seller, winner } =
+    params;
 
   const query = new URLSearchParams({
     pageNumber: pageNumber?.toString() || "1",
@@ -22,6 +25,14 @@ export async function getListings(
 
   if (searchTerm) {
     query.set("searchTerm", searchTerm.toString());
+  }
+
+  if (winner) {
+    query.set("winner", winner);
+  }
+
+  if (seller) {
+    query.set("seller", seller);
   }
 
   query.set("orderBy", orderBy?.toString() || "endingSoon");

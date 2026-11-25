@@ -8,18 +8,44 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { SessionUser } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
-import { User } from "better-auth";
-import { CarFront, LogOut, Settings, Trophy, User as UserIcon } from "lucide-react";
+import {
+  CarFront,
+  LogOut,
+  Settings,
+  Trophy,
+  User as UserIcon,
+} from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 type Props = {
-  user: User;
+  user: SessionUser;
 };
 
 export default function UserMenu({ user }: Props) {
   const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  const setParams = (key: "seller" | "winner", value: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (key === "seller" && params.has("winner")) {
+      params.delete("winner");
+    }
+
+    if (key === "winner" && params.has("seller")) {
+      params.delete("seller");
+    }
+
+    params.set(key, value);
+    params.set("pageNumber", "1");
+
+    const dest = pathname === "/" ? pathname : "/";
+    router.push(`${dest}?${params.toString()}`);
+  };
 
   const signOut = () => {
     void authClient.signOut({
@@ -38,11 +64,11 @@ export default function UserMenu({ user }: Props) {
         <Button variant="outline">{user.name}</Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setParams("seller", user.username)}>
           <UserIcon />
           My auctions
         </DropdownMenuItem>
-        <DropdownMenuItem>
+        <DropdownMenuItem onClick={() => setParams("winner", user.username)}>
           <Trophy />
           Auctions won
         </DropdownMenuItem>
