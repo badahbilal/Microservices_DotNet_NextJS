@@ -1,3 +1,4 @@
+import { buttonVariants } from "@/components/ui/button";
 import { getCurrentUser } from "@/lib/auth";
 import { CarFront } from "lucide-react";
 import Link from "next/link";
@@ -15,7 +16,19 @@ export default async function Navbar() {
         <div>Carsties Auctions</div>
       </Link>
       <SearchInput />
-      {user ? <UserMenu user={user} /> : <LoginButton />}
+      {user ? (
+        <UserMenu user={user} />
+      ) : (
+        <div className="flex items-center gap-2">
+          <LoginButton />
+          <Link
+            className={buttonVariants({ variant: "default", size: "lg" })}
+            href={`${process.env.NEXT_PUBLIC_ID_URL}/Account/Register`}
+          >
+            Register
+          </Link>
+        </div>
+      )}
     </header>
   );
 }

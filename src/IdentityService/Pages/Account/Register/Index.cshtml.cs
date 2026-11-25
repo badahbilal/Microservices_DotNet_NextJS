@@ -10,24 +10,19 @@ namespace IdentityService.Pages.Account.Register;
 
 [SecurityHeaders]
 [AllowAnonymous]
-public class Index : PageModel
+public class Index(UserManager<ApplicationUser> userManager, IConfiguration config) : PageModel
 {
-    private readonly UserManager<ApplicationUser> _userManager;
-
-    public Index(UserManager<ApplicationUser> userManager)
-    {
-        _userManager = userManager;
-    }
-
     [BindProperty]
-    public InputModel Input { get; set; } = null!;
+    public RegisterViewModel Input { get; set; } = new();
 
     [BindProperty]
     public bool RegisterSuccess { get; set; }
 
+    public string ClientAppUrl => config["ClientApp"]!;
+
     public IActionResult OnGet(string? returnUrl)
     {
-        Input = new InputModel
+        Input = new RegisterViewModel
         {
             ReturnUrl = returnUrl
         };
@@ -51,11 +46,11 @@ public class Index : PageModel
                 EmailConfirmed = true
             };
 
-            var result = await _userManager.CreateAsync(user, Input.Password!);
+            var result = await userManager.CreateAsync(user, Input.Password!);
 
             if (result.Succeeded)   
             {
-                await _userManager.AddClaimsAsync(user, [
+                await userManager.AddClaimsAsync(user, [
                     new Claim(JwtClaimTypes.Name, Input.FullName!)
                 ]);
 

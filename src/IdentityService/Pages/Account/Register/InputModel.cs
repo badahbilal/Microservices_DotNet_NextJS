@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations;
 
 namespace IdentityService.Pages.Account.Register;
 
-public class InputModel
+public class RegisterViewModel
 {
     [Required]
     public string? Username { get; set; }
@@ -18,4 +18,8 @@ public class InputModel
 
     public string? ReturnUrl { get; set; }
     public string? Button { get; set; }
+}
+
+public class InputModel : RegisterViewModel
+{
 }
