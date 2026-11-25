@@ -34,7 +34,7 @@ public class Index(UserManager<ApplicationUser> userManager, IConfiguration conf
     {
         if (Input.Button != "register")
         {
-            return Redirect("~/");
+            return Redirect(ClientAppUrl);
         }
 
         if (ModelState.IsValid)

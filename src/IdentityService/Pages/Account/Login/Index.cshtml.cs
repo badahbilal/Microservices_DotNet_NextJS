@@ -22,6 +22,7 @@ public class Index : PageModel
     private readonly IEventService _events;
     private readonly IAuthenticationSchemeProvider _schemeProvider;
     private readonly IIdentityProviderStore _identityProviderStore;
+    private readonly IConfiguration _config;
 
     public ViewModel View { get; set; } = default!;
 
@@ -34,7 +35,8 @@ public class Index : PageModel
         IIdentityProviderStore identityProviderStore,
         IEventService events,
         UserManager<ApplicationUser> userManager,
-        SignInManager<ApplicationUser> signInManager)
+        SignInManager<ApplicationUser> signInManager,
+        IConfiguration config)
     {
         _userManager = userManager;
         _signInManager = signInManager;
@@ -42,6 +44,7 @@ public class Index : PageModel
         _schemeProvider = schemeProvider;
         _identityProviderStore = identityProviderStore;
         _events = events;
+        _config = config;
     }
 
     public async Task<IActionResult> OnGetAsync(string? returnUrl, CancellationToken ct)
@@ -75,20 +78,12 @@ public class Index : PageModel
                 // this will send back an access denied OIDC error response to the client.
                 await _interaction.DenyAuthorizationAsync(context, InteractionError.AccessDenied, ct);
 
-                // we can trust model.ReturnUrl since GetAuthorizationContextAsync returned non-null
-                if (context.IsNativeClient())
-                {
-                    // The client is native, so this change in how to
-                    // return the response is for better UX for the end user.
-                    return this.LoadingPage(Input.ReturnUrl);
-                }
-
-                return Redirect(Input.ReturnUrl ?? "~/");
+                return Redirect(_config["ClientApp"]!);
             }
             else
             {
-                // since we don't have a valid context, then we just go back to the home page
-                return Redirect("~/");
+                // since we don't have a valid context, then we just go back to the client app
+                return Redirect(_config["ClientApp"]!);
             }
         }
 

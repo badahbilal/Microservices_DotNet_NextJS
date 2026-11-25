@@ -9,10 +9,15 @@ namespace IdentityService.Pages.Account.Logout;
 public class LoggedOut : PageModel
 {
     private readonly IIdentityServerInteractionService _interactionService;
+    private readonly IConfiguration _config;
 
     public LoggedOutViewModel View { get; set; } = default!;
 
-    public LoggedOut(IIdentityServerInteractionService interactionService) => _interactionService = interactionService;
+    public LoggedOut(IIdentityServerInteractionService interactionService, IConfiguration config)
+    {
+        _interactionService = interactionService;
+        _config = config;
+    }
 
     public async Task OnGetAsync(string? logoutId, CancellationToken ct)
     {
@@ -22,8 +27,8 @@ public class LoggedOut : PageModel
         View = new LoggedOutViewModel
         {
             AutomaticRedirectAfterSignOut = LogoutOptions.AutomaticRedirectAfterSignOut,
-            PostLogoutRedirectUri = logout?.PostLogoutRedirectUri,
-            ClientName = string.IsNullOrEmpty(logout?.ClientName) ? logout?.ClientId : logout?.ClientName,
+            PostLogoutRedirectUri = logout?.PostLogoutRedirectUri ?? _config["ClientApp"],
+            ClientName = string.IsNullOrEmpty(logout?.ClientName) ? (logout?.ClientId ?? "NextApp") : logout?.ClientName,
             SignOutIframeUrl = logout?.SignOutIFrameUrl
         };
     }

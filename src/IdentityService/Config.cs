@@ -36,6 +36,7 @@ public static class Config
                 $"{config["ClientApp"]}/api/auth/callback/duende",
                 $"{config["ClientApp"]}/api/auth/oauth2/callback/duende"
             ],
+            PostLogoutRedirectUris = [$"{config["ClientApp"]}", $"{config["ClientApp"]}/"],
             AllowedScopes = ["openid", "profile", "auctionApp"],
             AccessTokenLifetime = 3600 * 24 * 30
         }

@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { SessionUser } from "@/lib/auth";
 import { authClient } from "@/lib/auth-client";
+import { getLogoutUrl } from "@/features/session/actions";
 import {
   CarFront,
   LogOut,
@@ -47,12 +48,13 @@ export default function UserMenu({ user }: Props) {
     router.push(`${dest}?${params.toString()}`);
   };
 
-  const signOut = () => {
-    void authClient.signOut({
+  const signOut = async () => {
+    const logoutUrl = await getLogoutUrl();
+
+    await authClient.signOut({
       fetchOptions: {
         onSuccess: () => {
-          router.push("/");
-          router.refresh();
+          window.location.href = logoutUrl;
         },
       },
     });
