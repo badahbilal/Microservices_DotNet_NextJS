@@ -1,4 +1,3 @@
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -6,6 +5,7 @@ import {
   CardHeader,
 } from "@/components/ui/card";
 import { getCurrentUser } from "@/lib/auth";
+import AuthTestButton from "@/features/session/AuthTestButton";
 
 export default async function SessionPage() {
   const user = await getCurrentUser();
@@ -25,7 +25,7 @@ export default async function SessionPage() {
       <CardFooter className="flex flex-col items-start">
         <h2 className="text-xl font-semibold">Test API call</h2>
         <div className="mt-3">
-          <Button>Test auth</Button>
+          <AuthTestButton />
         </div>
       </CardFooter>
     </Card>
