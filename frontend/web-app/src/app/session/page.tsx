@@ -1,0 +1,33 @@
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardFooter,
+  CardHeader,
+} from "@/components/ui/card";
+import { getCurrentUser } from "@/lib/auth";
+
+export default async function SessionPage() {
+  const user = await getCurrentUser();
+
+  return (
+    <Card>
+      <CardHeader className="text-2xl font-semibold border-b">
+        User session data
+      </CardHeader>
+      <CardContent className="min-h-40 p-4">
+        {user ? (
+          <pre>{JSON.stringify(user, null, 2)}</pre>
+        ) : (
+          <div>User not signed in</div>
+        )}
+      </CardContent>
+      <CardFooter className="flex flex-col items-start">
+        <h2 className="text-xl font-semibold">Test API call</h2>
+        <div className="mt-3">
+          <Button>Test auth</Button>
+        </div>
+      </CardFooter>
+    </Card>
+  );
+}
