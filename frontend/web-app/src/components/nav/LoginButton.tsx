@@ -3,7 +3,11 @@
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 
-export default function LoginButton() {
+type Props = {
+  callbackUrl?: string;
+};
+
+export default function LoginButton({ callbackUrl = "/" }: Props) {
   return (
     <Button
       variant="outline"
@@ -11,7 +15,7 @@ export default function LoginButton() {
       onClick={() =>
         authClient.signIn.social({
           provider: "duende",
-          callbackURL: "/session",
+          callbackURL: callbackUrl,
         })
       }
     >
