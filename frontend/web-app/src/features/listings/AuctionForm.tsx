@@ -41,6 +41,62 @@ export default function AuctionForm() {
             />
           </div>
 
+          <div className="grid grid-cols-2 gap-4">
+            <AppTextInput
+              control={control}
+              name="color"
+              label="Color of car"
+              placeholder="Red"
+              rules={{ required: "Color is required" }}
+            />
+
+            <AppTextInput
+              control={control}
+              name="year"
+              label="Year of manufacture"
+              type="number"
+              placeholder="1984"
+              rules={{ required: "Year is required" }}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <AppTextInput
+              control={control}
+              name="mileage"
+              label="How many miles on the clock?"
+              type="number"
+              placeholder="1000"
+              rules={{ required: "Mileage is required" }}
+            />
+
+            <AppTextInput
+              control={control}
+              name="auctionEnd"
+              label="When do you want the auction to finish?"
+              type="datetime-local"
+              rules={{ required: "Auction end date/time is required" }}
+            />
+          </div>
+
+          <div className="grid grid-cols-2 gap-4">
+            <AppTextInput
+              control={control}
+              name="reservePrice"
+              label="Do you want a reserve price? (Leave empty if no reserve)"
+              type="number"
+              placeholder="0"
+            />
+
+            <AppTextInput
+              control={control}
+              name="imageUrl"
+              label="Image URL of the car"
+              placeholder="https://image.com"
+              rules={{ required: "Image URL is required" }}
+            />
+          </div>
+
           <AppTextInput
             control={control}
             name="description"
