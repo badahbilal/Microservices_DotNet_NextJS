@@ -75,7 +75,13 @@ export default function AuctionForm() {
               name="auctionEnd"
               label="When do you want the auction to finish?"
               type="datetime-local"
-              rules={{ required: "Auction end date/time is required" }}
+              minDate={new Date()}
+              rules={{
+                required: "Auction end date/time is required",
+                validate: (value) =>
+                  new Date(value) > new Date() ||
+                  "Auction end date must be in the future",
+              }}
             />
           </div>
 

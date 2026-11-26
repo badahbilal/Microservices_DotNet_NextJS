@@ -11,11 +11,19 @@ type Props<T extends FieldValues> = {
   rows?: number;
   placeholder?: string;
   multiline?: boolean;
+  minDate?: Date;
 } & UseControllerProps<T>;
 
 export default function AppTextInput<T extends FieldValues>(props: Props<T>) {
-  const { label, multiline, rows, placeholder, type, ...controllerProps } =
-    props;
+  const {
+    label,
+    multiline,
+    rows,
+    placeholder,
+    type,
+    minDate,
+    ...controllerProps
+  } = props;
 
   const { field, fieldState } = useController({
     ...controllerProps,
@@ -40,6 +48,7 @@ export default function AppTextInput<T extends FieldValues>(props: Props<T>) {
           type={type || "text"}
           placeholder={placeholder}
           aria-invalid={!!fieldState.error}
+          min={minDate?.toISOString().slice(0, 16)}
           {...field}
         />
       )}
