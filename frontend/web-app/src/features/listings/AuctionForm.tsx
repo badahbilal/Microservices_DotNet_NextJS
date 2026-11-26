@@ -1,26 +1,15 @@
 "use client";
 
+import AppTextInput from "@/components/ui/app-text-input";
 import { Button } from "@/components/ui/button";
-import {
-  Field,
-  FieldError,
-  FieldGroup,
-  FieldLabel,
-  FieldSet,
-} from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { FieldValues, useForm } from "react-hook-form";
 
 export default function AuctionForm() {
   const router = useRouter();
-  const {
-    register,
-    handleSubmit,
-    setFocus,
-    formState: { errors },
-  } = useForm();
+  const { control, handleSubmit, setFocus } = useForm();
 
   useEffect(() => {
     setFocus("make");
@@ -35,30 +24,38 @@ export default function AuctionForm() {
       <FieldSet>
         <FieldGroup>
           <div className="grid grid-cols-2 gap-4">
-            <Field data-invalid={!!errors.make}>
-              <FieldLabel htmlFor="make">Make</FieldLabel>
-              <Input
-                id="make"
-                type="text"
-                placeholder="Ferrari"
-                aria-invalid={!!errors.make}
-                {...register("make", { required: "Make is required" })}
-              />
-              <FieldError>{errors.make?.message as string}</FieldError>
-            </Field>
+            <AppTextInput
+              control={control}
+              name="make"
+              label="Make of car"
+              placeholder="Ferrari"
+              rules={{ required: "Make is required" }}
+            />
 
-            <Field data-invalid={!!errors.model}>
-              <FieldLabel htmlFor="model">Model</FieldLabel>
-              <Input
-                id="model"
-                type="text"
-                placeholder="Testarossa"
-                aria-invalid={!!errors.model}
-                {...register("model", { required: "Model is required" })}
-              />
-              <FieldError>{errors.model?.message as string}</FieldError>
-            </Field>
+            <AppTextInput
+              control={control}
+              name="model"
+              label="Model of car"
+              placeholder="Testarossa"
+              rules={{ required: "Model is required" }}
+            />
           </div>
+
+          <AppTextInput
+            control={control}
+            name="description"
+            label="Description"
+            placeholder="Enter a description of the car"
+            multiline={true}
+            rows={4}
+            rules={{
+              required: "Description is required",
+              minLength: {
+                value: 3,
+                message: "Description must be at least 3 characters",
+              },
+            }}
+          />
         </FieldGroup>
       </FieldSet>
 
