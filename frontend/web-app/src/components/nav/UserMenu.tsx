@@ -13,6 +13,7 @@ import { authClient } from "@/lib/auth-client";
 import { getLogoutUrl } from "@/features/session/actions";
 import {
   CarFront,
+  ChevronDown,
   LogOut,
   Settings,
   Trophy,
@@ -63,7 +64,10 @@ export default function UserMenu({ user }: Props) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline">{user.name}</Button>
+        <Button variant="outline">
+          {user.name}
+          <ChevronDown />
+        </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem onClick={() => setParams("seller", user.username)}>
@@ -74,9 +78,11 @@ export default function UserMenu({ user }: Props) {
           <Trophy />
           Auctions won
         </DropdownMenuItem>
-        <DropdownMenuItem>
-          <CarFront />
-          Sell my car
+        <DropdownMenuItem asChild>
+          <Link className="flex gap-2 items-center" href="/listings/create">
+            <CarFront />
+            Sell my car
+          </Link>
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link className="flex gap-2 items-center" href="/session">

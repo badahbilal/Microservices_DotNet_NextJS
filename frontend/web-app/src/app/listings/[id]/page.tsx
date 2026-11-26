@@ -1,3 +1,4 @@
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardDescription,
@@ -8,6 +9,8 @@ import { getListingDetails } from "@/features/listings/actions";
 import CarImage from "@/features/listings/CarImage";
 import CountdownTimer from "@/features/listings/CountdownTimer";
 import MetaCard from "@/features/listings/details/MetaCard";
+import { getCurrentUser } from "@/lib/auth";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 export default async function ListingDetailedPage(
@@ -15,15 +18,29 @@ export default async function ListingDetailedPage(
 ) {
   const { id } = await props.params;
   const auction = await getListingDetails(id);
+  const user = await getCurrentUser();
 
   if (!auction) return notFound();
 
   return (
     <div className="flex flex-col">
       <div className="flex justify-between">
-        <h3 className="text-2xl font-semibold">
-          {auction.make} {auction.model}
-        </h3>
+        <div className="flex items-center gap-3">
+          <h3 className="text-2xl font-semibold">
+            {auction.make} {auction.model}
+          </h3>
+          {user?.username === auction.seller && (
+            <>
+              <Link
+                className={buttonVariants({ variant: "outline" })}
+                href={`/listings/${auction.id}/edit`}
+              >
+                Edit listing
+              </Link>
+              <Button variant="destructive">Delete</Button>
+            </>
+          )}
+        </div>
         <div className="flex items-center gap-3">
           <span className="text-muted-foreground uppercase">
             Time remaining
