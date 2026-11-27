@@ -4,19 +4,33 @@ import AppTextInput from "@/components/ui/app-text-input";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useTransition } from "react";
 import { FieldValues, useForm } from "react-hook-form";
+import { createListing } from "./actions";
 
 export default function AuctionForm() {
   const router = useRouter();
-  const { control, handleSubmit, setFocus } = useForm();
+  const [isPending, startTransition] = useTransition();
+  const {
+    control,
+    handleSubmit,
+    setFocus,
+    formState: { isSubmitting },
+  } = useForm();
 
   useEffect(() => {
     setFocus("make");
   }, [setFocus]);
 
   const onSubmit = (data: FieldValues) => {
-    console.log(data);
+    startTransition(async () => {
+      const newAuction = await createListing({
+        ...data,
+        reservePrice: data.reservePrice || 0,
+        auctionEnd: new Date(data.auctionEnd).toISOString(),
+      });
+      router.push(`/listings/${newAuction.id}`);
+    });
   };
 
   return (
@@ -107,7 +121,7 @@ export default function AuctionForm() {
             control={control}
             name="description"
             label="Description"
-            placeholder="Enter a description of the car"
+            placeholder="Enter description"
             multiline={true}
             rows={4}
             rules={{
@@ -129,8 +143,12 @@ export default function AuctionForm() {
         >
           Cancel
         </Button>
-        <Button type="submit" variant="default">
-          Submit
+        <Button
+          disabled={isSubmitting || isPending}
+          type="submit"
+          variant="default"
+        >
+          {isPending ? "Submitting..." : "Submit"}
         </Button>
       </div>
     </form>

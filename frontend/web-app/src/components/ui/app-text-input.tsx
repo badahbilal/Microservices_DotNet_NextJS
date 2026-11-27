@@ -44,12 +44,18 @@ export default function AppTextInput<T extends FieldValues>(props: Props<T>) {
         />
       ) : (
         <Input
+          {...field}
+          onChange={(e) => {
+            const value = e.target.value;
+            field.onChange(
+              type === "number" && value !== "" ? Number(value) : value
+            );
+          }}
           id={props.name}
           type={type || "text"}
           placeholder={placeholder}
-          aria-invalid={!!fieldState.error}
           min={minDate?.toISOString().slice(0, 16)}
-          {...field}
+          aria-invalid={!!fieldState.error}
         />
       )}
 
