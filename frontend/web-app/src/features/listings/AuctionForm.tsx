@@ -3,6 +3,7 @@
 import AppTextInput from "@/components/ui/app-text-input";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
+import { toast } from "@/components/ui/toast";
 import { useRouter } from "next/navigation";
 import { useEffect, useTransition } from "react";
 import { FieldValues, useForm } from "react-hook-form";
@@ -31,7 +32,11 @@ export default function AuctionForm() {
       });
 
       if (!result.ok) {
-        console.log(result);
+        toast.add({
+          type: "error",
+          title: result.status.toString(),
+          description: result.error,
+        });
       } else {
         router.push(`/listings/${result.data.id}`);
       }
