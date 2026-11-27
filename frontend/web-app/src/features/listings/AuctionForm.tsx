@@ -24,12 +24,17 @@ export default function AuctionForm() {
 
   const onSubmit = (data: FieldValues) => {
     startTransition(async () => {
-      const newAuction = await createListing({
+      const result = await createListing({
         ...data,
         reservePrice: data.reservePrice || 0,
         auctionEnd: new Date(data.auctionEnd).toISOString(),
       });
-      router.push(`/listings/${newAuction.id}`);
+
+      if (!result.ok) {
+        console.log(result);
+      } else {
+        router.push(`/listings/${result.data.id}`);
+      }
     });
   };
 

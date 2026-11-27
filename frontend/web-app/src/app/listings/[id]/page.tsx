@@ -17,10 +17,13 @@ export default async function ListingDetailedPage(
   props: PageProps<"/listings/[id]">
 ) {
   const { id } = await props.params;
-  const auction = await getListingDetails(id);
+  const result = await getListingDetails(id);
   const user = await getCurrentUser();
 
-  if (!auction) return notFound();
+  if (!result.ok && result.status === 404) return notFound();
+  if (!result.ok) throw new Error(result.error);
+
+  const { data: auction } = result;
 
   return (
     <div className="flex flex-col">
@@ -52,7 +55,7 @@ export default async function ListingDetailedPage(
       <div className="flex gap-6 mt-3">
         <div className="flex w-1/2 flex-col">
           <CarImage imageUrl={auction.imageUrl} thumbnail={false} />
-          <div className="flex flex-col gap-3 mt-3 mb-3">
+          <div className="flex flex-col gap-3 mt-3">
             <div className="flex gap-3">
               <MetaCard label="Mileage" value={auction.mileage} />
               <MetaCard label="Color" value={auction.color} />
