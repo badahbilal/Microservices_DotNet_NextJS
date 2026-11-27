@@ -3,13 +3,14 @@
 import AppTextInput from "@/components/ui/app-text-input";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
-import { toast } from "@/components/ui/toast";
+import { toastManager } from "@/components/ui/toast";
+import { FetchResult } from "@/lib/fetch-wrapper";
 import { Auction } from "@/lib/types";
 import { toDatetimeLocal } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useEffect, useTransition } from "react";
 import { FieldValues, useForm } from "react-hook-form";
-import { createListing } from "./actions";
+import { createListing, updateListing } from "./actions";
 
 type Props = {
   auction?: Auction;
@@ -23,7 +24,7 @@ export default function AuctionForm({ auction }: Props) {
     handleSubmit,
     setFocus,
     reset,
-    formState: { isSubmitting },
+    formState: { isSubmitting, isValid, isDirty },
   } = useForm();
 
   useEffect(() => {
@@ -40,21 +41,33 @@ export default function AuctionForm({ auction }: Props) {
   }, [setFocus]);
 
   const onSubmit = (data: FieldValues) => {
+    const auctionValues = {
+      ...data,
+      reservePrice: data.reservePrice || 0,
+      auctionEnd: new Date(data.auctionEnd).toISOString(),
+    };
+
     startTransition(async () => {
-      const result = await createListing({
-        ...data,
-        reservePrice: data.reservePrice || 0,
-        auctionEnd: new Date(data.auctionEnd).toISOString(),
-      });
+      let result: FetchResult<Auction | void>;
+      let id = auction?.id ?? null;
+
+      if (auction) {
+        result = await updateListing(auctionValues);
+      } else {
+        result = await createListing(auctionValues);
+        if (result.ok && result.data) {
+          id = result.data.id;
+        }
+      }
 
       if (!result.ok) {
-        toast.add({
+        toastManager.add({
           type: "error",
           title: result.status.toString(),
           description: result.error,
         });
       } else {
-        router.push(`/listings/${result.data.id}`);
+        router.push(`/listings/${id}`);
       }
     });
   };
@@ -170,7 +183,7 @@ export default function AuctionForm({ auction }: Props) {
           Cancel
         </Button>
         <Button
-          disabled={isSubmitting || isPending}
+          disabled={isSubmitting || isPending || !isDirty || !isValid}
           type="submit"
           variant="default"
         >

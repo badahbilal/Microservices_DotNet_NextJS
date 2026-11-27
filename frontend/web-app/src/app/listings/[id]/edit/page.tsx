@@ -28,9 +28,11 @@ export default async function EditPage(
   return (
     <Card className="w-3/4 mx-auto">
       <CardHeader>
-        <CardTitle className="text-2xl font-semibold">Edit your car</CardTitle>
+        <CardTitle className="text-2xl font-semibold">
+          Update your listing
+        </CardTitle>
         <CardDescription>
-          Update the details of your listing below
+          Whilst there are no bids you can edit your listing
         </CardDescription>
       </CardHeader>
       <Separator />

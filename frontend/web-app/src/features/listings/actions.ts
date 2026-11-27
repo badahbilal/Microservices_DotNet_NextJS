@@ -51,3 +51,10 @@ export async function createListing(values: FieldValues) {
     body: JSON.stringify(values),
   });
 }
+
+export async function updateListing(values: FieldValues) {
+  return fetchWrapper<void>(`/auctions/${values.id}`, {
+    method: "PUT",
+    body: JSON.stringify(values),
+  });
+}
