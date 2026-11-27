@@ -36,4 +36,13 @@ var app = builder.Build();
 app.UseAuthentication();
 app.UseAuthorization();
 
+try
+{
+    DbInitializer.InitDb(app);
+}
+catch (Exception e)
+{
+    Console.WriteLine($"Error initializing BidDb: {e.Message}");
+}
+
 app.Run();
