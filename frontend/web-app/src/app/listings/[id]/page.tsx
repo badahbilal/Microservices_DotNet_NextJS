@@ -1,4 +1,4 @@
-import { Button, buttonVariants } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardDescription,
@@ -8,6 +8,7 @@ import {
 import { getListingDetails } from "@/features/listings/actions";
 import CarImage from "@/features/listings/CarImage";
 import CountdownTimer from "@/features/listings/CountdownTimer";
+import DeleteButton from "@/features/listings/details/DeleteButton";
 import MetaCard from "@/features/listings/details/MetaCard";
 import { getCurrentUser } from "@/lib/auth";
 import Link from "next/link";
@@ -40,7 +41,7 @@ export default async function ListingDetailedPage(
               >
                 Edit listing
               </Link>
-              <Button variant="destructive">Delete</Button>
+              <DeleteButton auction={auction} />
             </>
           )}
         </div>
