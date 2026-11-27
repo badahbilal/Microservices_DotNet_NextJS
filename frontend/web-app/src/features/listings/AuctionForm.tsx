@@ -4,20 +4,36 @@ import AppTextInput from "@/components/ui/app-text-input";
 import { Button } from "@/components/ui/button";
 import { FieldGroup, FieldSet } from "@/components/ui/field";
 import { toast } from "@/components/ui/toast";
+import { Auction } from "@/lib/types";
+import { toDatetimeLocal } from "@/lib/utils";
 import { useRouter } from "next/navigation";
 import { useEffect, useTransition } from "react";
 import { FieldValues, useForm } from "react-hook-form";
 import { createListing } from "./actions";
 
-export default function AuctionForm() {
+type Props = {
+  auction?: Auction;
+};
+
+export default function AuctionForm({ auction }: Props) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const {
     control,
     handleSubmit,
     setFocus,
+    reset,
     formState: { isSubmitting },
   } = useForm();
+
+  useEffect(() => {
+    if (auction) {
+      reset({
+        ...auction,
+        auctionEnd: toDatetimeLocal(auction.auctionEnd),
+      });
+    }
+  }, [auction, reset]);
 
   useEffect(() => {
     setFocus("make");
