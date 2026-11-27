@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/AuctionService/AuctionService.csproj" Id="f9f041f4-61a3-4b11-8d0a-c8bac65c4714" />
+    <Project Path="src/BidService/BidService.csproj" Id="981003f5-7202-4f7d-afaf-5e72e630ca15" />
     <Project Path="src/Contracts/Contracts.csproj" />
     <Project Path="src/GatewayService/GatewayService.csproj" />
     <Project Path="src/IdentityService/IdentityService.csproj" />
