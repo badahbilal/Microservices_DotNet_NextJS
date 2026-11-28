@@ -1,5 +1,7 @@
+using BiddingService.DTOs;
 using BiddingService.Models;
 using Dapper;
+using Mapster;
 
 namespace BiddingService.Data;
 
@@ -30,7 +32,7 @@ public class BidRepository(BidDbContext dbContext) : IBidRepository
             });
     }
 
-    public async Task<Bid> InsertBidAsync(Bid bid)
+    public async Task<BidDto> InsertBidAsync(Bid bid)
     {
         await dbContext.DbConnection.ExecuteAsync(
             """
@@ -39,18 +41,20 @@ public class BidRepository(BidDbContext dbContext) : IBidRepository
             """,
             bid);
 
-        return bid;
+        return bid.Adapt<BidDto>();
     }
 
-    public async Task<IEnumerable<Bid>> GetBidsForAuctionAsync(string auctionId)
+    public async Task<IEnumerable<BidDto>> GetBidsForAuctionAsync(string auctionId)
     {
-        return await dbContext.DbConnection.QueryAsync<Bid>(
+        var bids = await dbContext.DbConnection.QueryAsync<Bid>(
             """
             SELECT * FROM bids
             WHERE auctionid = @auctionId
             ORDER BY bidtime DESC
             """,
             new { auctionId });
+
+        return bids.Adapt<IEnumerable<BidDto>>();
     }
 
     public async Task<Auction> CreateAuctionAsync(Auction auction)

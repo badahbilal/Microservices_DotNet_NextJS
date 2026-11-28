@@ -1,5 +1,6 @@
 using BiddingService.Data;
 using BiddingService.EndPoints;
+using Mapster;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Wolverine;
 using Wolverine.RabbitMQ;
@@ -9,6 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddSingleton<BidDbContext>();
 builder.Services.AddScoped<IBidRepository, BidRepository>();
+TypeAdapterConfig.GlobalSettings.Scan(typeof(Program).Assembly);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>

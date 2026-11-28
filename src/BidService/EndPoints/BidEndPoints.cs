@@ -55,9 +55,9 @@ public static class BidEndPoints
             }
         }
 
-        await repository.InsertBidAsync(bid);
+        var bidDto = await repository.InsertBidAsync(bid);
 
-        return Results.Ok(bid);
+        return Results.Ok(bidDto);
     }
 
     private static async Task<IResult> GetBidsForAuction(
