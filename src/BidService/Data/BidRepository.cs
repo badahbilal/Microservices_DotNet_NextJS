@@ -52,4 +52,16 @@ public class BidRepository(BidDbContext dbContext) : IBidRepository
             """,
             new { auctionId });
     }
+
+    public async Task<Auction> CreateAuctionAsync(Auction auction)
+    {
+        await dbContext.DbConnection.ExecuteAsync(
+            """
+            INSERT INTO auctions (id, auctionend, seller, reserveprice)
+            VALUES (@Id, @AuctionEnd, @Seller, @ReservePrice)
+            """,
+            auction);
+
+        return auction;
+    }
 }

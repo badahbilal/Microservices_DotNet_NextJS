@@ -28,7 +28,15 @@ builder.Host.UseWolverine(opts =>
         rabbit.HostName = builder.Configuration["RabbitMq:Host"] ?? "localhost";
         rabbit.UserName = builder.Configuration["RabbitMq:Username"] ?? "guest";
         rabbit.Password = builder.Configuration["RabbitMq:Password"] ?? "guest";
-    }).AutoProvision();
+    })
+    .DeclareExchange("auction-created", ex =>
+    {
+        ex.ExchangeType = ExchangeType.Fanout;
+    })
+    .BindExchange("auction-created").ToQueue("bid-auction-created")
+    .AutoProvision();
+
+    opts.ListenToRabbitQueue("bid-auction-created");
 });
 
 var app = builder.Build();
