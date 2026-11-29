@@ -4,6 +4,7 @@ using Contracts;
 using Mapster;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Wolverine;
+using Wolverine.Postgresql;
 using Wolverine.RabbitMQ;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,10 +23,21 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         options.TokenValidationParameters.NameClaimType = "username";
     });
 
+var connString = builder.Configuration.GetConnectionString("BidDbConnection");
+if (string.IsNullOrWhiteSpace(connString))
+{
+    throw new ArgumentException("Connection string is empty");
+}
+
 builder.Services.AddAuthorization();
 
 builder.Host.UseWolverine(opts =>
 {
+    opts.PersistMessagesWithPostgresql(connString, "bids");
+
+    opts.Policies.UseDurableOutboxOnAllSendingEndpoints();
+    opts.Policies.AlwaysMakeScheduledMessagesDurable();
+    
     opts.UseRabbitMq(rabbit =>
     {
         rabbit.HostName = builder.Configuration["RabbitMq:Host"] ?? "localhost";

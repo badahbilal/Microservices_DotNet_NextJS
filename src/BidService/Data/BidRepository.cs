@@ -68,4 +68,32 @@ public class BidRepository(BidDbContext dbContext) : IBidRepository
 
         return auction;
     }
+
+    public async Task MarkAuctionFinishedAsync(string auctionId)
+    {
+        await dbContext.DbConnection.ExecuteAsync(
+            """
+            UPDATE auctions
+            SET finished = TRUE
+            WHERE id = @auctionId
+            """,
+            new { auctionId });
+    }
+
+    public async Task<Bid?> GetWinningBidAsync(string auctionId)
+    {
+        return await dbContext.DbConnection.QuerySingleOrDefaultAsync<Bid>(
+            """
+            SELECT * FROM bids
+            WHERE auctionid = @auctionId
+              AND bidstatus = @accepted
+            ORDER BY amount DESC
+            LIMIT 1
+            """,
+            new
+            {
+                auctionId,
+                accepted = (int)BidStatus.Accepted
+            });
+    }
 }
