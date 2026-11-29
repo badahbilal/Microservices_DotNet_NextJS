@@ -52,12 +52,17 @@ builder.Host.UseWolverine(opts =>
     {
         ex.ExchangeType = ExchangeType.Fanout;
     })
+    .DeclareExchange("auction-finished", ex =>
+    {
+        ex.ExchangeType = ExchangeType.Fanout;
+    })
     .BindExchange("auction-created").ToQueue("bid-auction-created")
     .AutoProvision();
 
     opts.ListenToRabbitQueue("bid-auction-created");
 
     opts.PublishMessage<BidPlaced>().ToRabbitExchange("bid-placed");
+    opts.PublishMessage<AuctionFinished>().ToRabbitExchange("auction-finished");
 });
 
 var app = builder.Build();
