@@ -1,6 +1,9 @@
 using System.Security.Claims;
 using BiddingService.Data;
 using BiddingService.Models;
+using Contracts;
+using Mapster;
+using Wolverine;
 
 namespace BiddingService.EndPoints;
 
@@ -18,7 +21,8 @@ public static class BidEndPoints
         string auctionId,
         int amount,
         ClaimsPrincipal user,
-        IBidRepository repository)
+        IBidRepository repository,
+        IMessageBus bus)
     {
         var auction = await repository.GetAuctionAsync(auctionId);
 
@@ -56,6 +60,8 @@ public static class BidEndPoints
         }
 
         var bidDto = await repository.InsertBidAsync(bid);
+
+        await bus.PublishAsync(bidDto.Adapt<BidPlaced>());
 
         return Results.Ok(bidDto);
     }

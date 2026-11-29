@@ -1,5 +1,6 @@
 using BiddingService.Data;
 using BiddingService.EndPoints;
+using Contracts;
 using Mapster;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Wolverine;
@@ -35,10 +36,16 @@ builder.Host.UseWolverine(opts =>
     {
         ex.ExchangeType = ExchangeType.Fanout;
     })
+    .DeclareExchange("bid-placed", ex =>
+    {
+        ex.ExchangeType = ExchangeType.Fanout;
+    })
     .BindExchange("auction-created").ToQueue("bid-auction-created")
     .AutoProvision();
 
     opts.ListenToRabbitQueue("bid-auction-created");
+
+    opts.PublishMessage<BidPlaced>().ToRabbitExchange("bid-placed");
 });
 
 var app = builder.Build();
