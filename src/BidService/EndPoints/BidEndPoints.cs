@@ -1,6 +1,7 @@
 using System.Security.Claims;
 using BiddingService.Data;
 using BiddingService.Models;
+using BiddingService.Services;
 using Contracts;
 using Mapster;
 using Wolverine;
@@ -22,11 +23,16 @@ public static class BidEndPoints
         int amount,
         ClaimsPrincipal user,
         IBidRepository repository,
-        IMessageBus bus)
+        IMessageBus bus,
+        GrpcAuctionClient grpcClient)
     {
         var auction = await repository.GetAuctionAsync(auctionId);
 
-        if (auction == null) return Results.NotFound();
+        if (auction == null)
+        {
+            auction = grpcClient.GetAuction(auctionId);
+            if (auction == null) return Results.NotFound();
+        }
 
         if (auction.Seller == user.Identity?.Name)
         {

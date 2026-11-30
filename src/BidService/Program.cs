@@ -1,5 +1,6 @@
 using BiddingService.Data;
 using BiddingService.EndPoints;
+using BiddingService.Services;
 using Contracts;
 using Mapster;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -12,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddSingleton<BidDbContext>();
 builder.Services.AddScoped<IBidRepository, BidRepository>();
+builder.Services.AddScoped<GrpcAuctionClient>();
 TypeAdapterConfig.GlobalSettings.Scan(typeof(Program).Assembly);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
