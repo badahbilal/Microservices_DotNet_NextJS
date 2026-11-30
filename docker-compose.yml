@@ -9,7 +9,7 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -22,7 +22,7 @@ services:
     volumes:
       - meilisearch_data:/meili_data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:7700/health"]
+      test: [ "CMD", "curl", "-f", "http://localhost:7700/health" ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -38,7 +38,7 @@ services:
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     healthcheck:
-      test: ["CMD", "rabbitmq-diagnostics", "check_port_connectivity"]
+      test: [ "CMD", "rabbitmq-diagnostics", "check_port_connectivity" ]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -49,12 +49,15 @@ services:
       dockerfile: src/AuctionService/Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Development
-      - ASPNETCORE_URLS=http://+:80
+      - Kestrel__Endpoints__Http__Url=http://+:80
+      - Kestrel__Endpoints__Grpc__Url=http://+:81
+      - Kestrel__Endpoints__Grpc__Protocols=Http2
       - RabbitMQ__Host=rabbitmq
       - ConnectionStrings__DefaultConnection=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=auctions;
       - IdentityServiceUrl=http://identity-svc
     ports:
       - "4001:80"
+      - "7777:81"
     depends_on:
       postgres:
         condition: service_healthy
@@ -96,6 +99,25 @@ services:
       - id_data:/app/keys
     depends_on:
       postgres:
+        condition: service_healthy
+  bid-svc:
+    image: badah/bid-svc:latest
+    build:
+      context: .
+      dockerfile: src/BidService/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - ConnectionStrings__BidDbConnection=Server=postgres:5432;User Id=postgres;Password=postgrespw;Database=bids
+      - RabbitMq__Host=rabbitmq
+      - IdentityServiceUrl=http://identity-svc
+      - GrpcAuctionServiceUrl=http://auction-svc:81
+    ports:
+      - "4003:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
         condition: service_healthy
   gateway-svc:
     image: badah/gateway-service:latest
