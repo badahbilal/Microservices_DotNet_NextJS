@@ -119,6 +119,20 @@ services:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+  notify-svc:
+    image: badah/notify-svc:latest
+    build:
+      context: .
+      dockerfile: src/NotificationService/Dockerfile
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Development
+      - ASPNETCORE_URLS=http://+:80
+      - RabbitMq__Host=rabbitmq
+    ports:
+      - "4004:80"
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
   gateway-svc:
     image: badah/gateway-service:latest
     build:
