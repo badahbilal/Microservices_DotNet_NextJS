@@ -68,3 +68,10 @@ export async function deleteListing(id: string) {
 export async function getBidsForListing(id: string) {
   return fetchWrapper<Bid[]>(`/bids/${id}`);
 }
+
+export async function placeBidForAuction(id: string, amount: number) {
+  return fetchWrapper<Bid>(`/bids?auctionId=${id}&amount=${amount}`, {
+    method: "POST",
+    body: JSON.stringify({}),
+  });
+}

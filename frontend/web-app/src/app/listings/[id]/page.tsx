@@ -69,7 +69,7 @@ export default async function ListingDetailedPage(
         </div>
 
         <div className="flex flex-col w-1/2">
-          <BidPanel bids={bids} />
+          <BidPanel auctionId={id} bids={bids} />
         </div>
       </div>
     </div>
