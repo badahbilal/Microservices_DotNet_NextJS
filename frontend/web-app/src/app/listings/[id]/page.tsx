@@ -1,13 +1,11 @@
 import { buttonVariants } from "@/components/ui/button";
 import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { getListingDetails } from "@/features/listings/actions";
+  getBidsForListing,
+  getListingDetails,
+} from "@/features/listings/actions";
 import CarImage from "@/features/listings/CarImage";
 import CountdownTimer from "@/features/listings/CountdownTimer";
+import BidPanel from "@/features/listings/details/BidPanel";
 import DeleteButton from "@/features/listings/details/DeleteButton";
 import MetaCard from "@/features/listings/details/MetaCard";
 import { getCurrentUser } from "@/lib/auth";
@@ -19,12 +17,15 @@ export default async function ListingDetailedPage(
 ) {
   const { id } = await props.params;
   const result = await getListingDetails(id);
+  const bidResult = await getBidsForListing(id);
   const user = await getCurrentUser();
 
   if (!result.ok && result.status === 404) return notFound();
   if (!result.ok) throw new Error(result.error);
+  if (!bidResult.ok) throw new Error(bidResult.error);
 
   const { data: auction } = result;
+  const { data: bids } = bidResult;
 
   return (
     <div className="flex flex-col">
@@ -68,12 +69,7 @@ export default async function ListingDetailedPage(
         </div>
 
         <div className="flex flex-col w-1/2">
-          <Card className="max-h-[80vh]">
-            <CardHeader>
-              <CardTitle>Bid panel</CardTitle>
-              <CardDescription>Coming soon...</CardDescription>
-            </CardHeader>
-          </Card>
+          <BidPanel bids={bids} />
         </div>
       </div>
     </div>

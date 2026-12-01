@@ -1,7 +1,7 @@
 "use server";
 
 import { fetchWrapper } from "@/lib/fetch-wrapper";
-import { Auction, PagedResult } from "@/lib/types";
+import { Auction, Bid, PagedResult } from "@/lib/types";
 import { FieldValues } from "react-hook-form";
 
 export type ListingSearchParams = {
@@ -63,4 +63,8 @@ export async function deleteListing(id: string) {
   return fetchWrapper<void>(`/auctions/${id}`, {
     method: "DELETE",
   });
+}
+
+export async function getBidsForListing(id: string) {
+  return fetchWrapper<Bid[]>(`/bids/${id}`);
 }
