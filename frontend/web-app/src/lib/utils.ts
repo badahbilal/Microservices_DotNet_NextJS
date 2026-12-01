@@ -28,10 +28,7 @@ export const usdFormatter = new Intl.NumberFormat("en-US", {
 });
 
 export function formatDateTime(date: string) {
-  return format(
-    new Date(date.endsWith("Z") ? date : `${date}Z`),
-    "dd MMM yyyy h:mm:ss a"
-  );
+  return format(new Date(date), "dd MMM yyyy h:mm:ss a");
 }
 
 export function splitPascalCase(value: string) {
