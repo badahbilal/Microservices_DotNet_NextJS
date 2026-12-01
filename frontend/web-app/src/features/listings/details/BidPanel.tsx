@@ -1,5 +1,6 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Bid } from "@/lib/types";
+import BidItem from "./BidItem";
 
 type Props = {
   bids: Bid[];
@@ -11,11 +12,9 @@ export default function BidPanel({ bids }: Props) {
       <CardHeader>
         <CardTitle>Bids</CardTitle>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-4 px-5 pb-5 overflow-y-auto">
         {bids.map((bid) => (
-          <p key={bid.id}>
-            {bid.amount} - {bid.bidder}
-          </p>
+          <BidItem key={bid.id} bid={bid} />
         ))}
       </CardContent>
     </Card>

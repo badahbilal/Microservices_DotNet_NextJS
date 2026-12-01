@@ -26,3 +26,14 @@ export const usdFormatter = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
 });
+
+export function formatDateTime(date: string) {
+  return format(
+    new Date(date.endsWith("Z") ? date : `${date}Z`),
+    "dd MMM yyyy h:mm:ss a"
+  );
+}
+
+export function splitPascalCase(value: string) {
+  return value.replace(/([a-z])([A-Z])/g, "$1 $2");
+}
