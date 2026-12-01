@@ -21,3 +21,8 @@ export function debounce<T extends (...args: Parameters<T>) => ReturnType<T>>(
 
   return debounced;
 }
+
+export const usdFormatter = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+});

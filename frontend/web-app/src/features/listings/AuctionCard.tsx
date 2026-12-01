@@ -5,6 +5,7 @@ import { User } from "lucide-react";
 import Link from "next/link";
 import CarImage from "./CarImage";
 import CountdownTimer from "./CountdownTimer";
+import CurrentHighBidBadge from "./CurrentHighBidBadge";
 
 type Props = {
   auction: Auction;
@@ -25,6 +26,12 @@ export default function AuctionCard({ auction }: Props) {
           </Badge>
           <div className="absolute bottom-2 left-2">
             <CountdownTimer auctionEnd={auction.auctionEnd} />
+          </div>
+          <div className="absolute top-2 left-2">
+            <CurrentHighBidBadge
+              amount={auction.currentHighBid}
+              reservePrice={auction.reservePrice}
+            />
           </div>
         </div>
         <CardContent className="flex justify-between items-center">

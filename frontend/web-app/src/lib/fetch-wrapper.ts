@@ -1,3 +1,4 @@
+import { getSessionCookie } from "better-auth/cookies";
 import { headers } from "next/headers";
 import { auth } from "./auth";
 
@@ -9,11 +10,14 @@ const baseUrl = process.env.BASE_API_URL || "http://localhost:6001";
 
 async function getAuthHeaders(): Promise<HeadersInit> {
   try {
+    const reqHeaders = await headers();
+    if (!getSessionCookie(reqHeaders)) return {};
+
     const { accessToken } = await auth.api.getAccessToken({
       body: {
         useAccountCookie: true,
       },
-      headers: await headers(),
+      headers: reqHeaders,
     });
 
     if (accessToken) {
