@@ -1,7 +1,10 @@
+using NotificationService.Hubs;
 using Wolverine;
 using Wolverine.RabbitMQ;
 
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddSignalR();
 
 builder.Host.UseWolverine(opts =>
 {
@@ -14,5 +17,7 @@ builder.Host.UseWolverine(opts =>
 });
 
 var app = builder.Build();
+
+app.MapHub<NotificationHub>("/notifications");
 
 app.Run();
