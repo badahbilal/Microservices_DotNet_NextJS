@@ -2,6 +2,7 @@
 
 import { fetchWrapper } from "@/lib/fetch-wrapper";
 import { Auction, Bid, PagedResult } from "@/lib/types";
+import { revalidatePath } from "next/cache";
 import { FieldValues } from "react-hook-form";
 
 export type ListingSearchParams = {
@@ -70,8 +71,13 @@ export async function getBidsForListing(id: string) {
 }
 
 export async function placeBidForAuction(id: string, amount: number) {
-  return fetchWrapper<Bid>(`/bids?auctionId=${id}&amount=${amount}`, {
-    method: "POST",
-    body: JSON.stringify({}),
-  });
+  const result = await fetchWrapper<Bid>(
+    `/bids?auctionId=${id}&amount=${amount}`,
+    {
+      method: "POST",
+      body: JSON.stringify({}),
+    }
+  );
+  revalidatePath(`/listings/${id}`);
+  return result;
 }
