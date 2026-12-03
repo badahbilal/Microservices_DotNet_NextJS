@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/nav/Navbar";
 import { Toaster } from "@/components/ui/toast";
+import { SignalRProvider } from "@/context/SignalRContext";
 import { cn } from "@/lib/utils";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -20,11 +21,13 @@ export default function RootLayout({
   return (
     <html lang="en" className={cn("font-sans", inter.variable)} suppressHydrationWarning>
       <body className="bg-muted min-h-screen flex flex-col">
-        <Navbar />
-        <main className="container mx-auto mt-8 flex flex-1 flex-col">
-          {children}
-        </main>
-        <Toaster />
+        <SignalRProvider>
+          <Navbar />
+          <main className="container mx-auto mt-8 flex flex-1 flex-col">
+            {children}
+          </main>
+          <Toaster />
+        </SignalRProvider>
       </body>
     </html>
   );
