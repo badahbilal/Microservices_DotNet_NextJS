@@ -55,7 +55,7 @@ export default async function BidPanel({ auction, bids }: Props) {
             isLoggedIn={isLoggedIn}
           />
         )}
-        <BidHistory bids={bids} />
+        <BidHistory auctionId={auction.id} initialBids={bids} />
       </CardContent>
     </Card>
   );

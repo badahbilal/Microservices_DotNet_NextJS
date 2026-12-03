@@ -1,26 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
+import { useSignalR } from "@/context/SignalRContext";
 import { Bid } from "@/lib/types";
 import BidItem from "./BidItem";
 
 type Props = {
-  bids: Bid[];
+  auctionId: string;
+  initialBids: Bid[];
 };
 
-export default function BidHistory({ bids }: Props) {
+export default function BidHistory({ auctionId, initialBids }: Props) {
+  const connection = useSignalR();
+  const [bids, setBids] = useState(initialBids);
   const [newBidId, setNewBidId] = useState<string | null>(null);
-  const [prevBids, setPrevBids] = useState(bids);
+  const bidsRef = useRef(bids);
+  bidsRef.current = bids;
 
-  if (bids !== prevBids) {
-    const knownIds = new Set(prevBids.map((b) => b.id));
-    const newBid = bids.find((b) => !knownIds.has(b.id));
-    if (newBid && prevBids.length > 0) {
-      setNewBidId(newBid.id);
-    }
-    setPrevBids(bids);
-  }
+  useEffect(() => {
+    setBids(initialBids);
+  }, [initialBids]);
+
+  useEffect(() => {
+    if (!connection) return;
+
+    const handleBidPlaced = (bid: Bid) => {
+      if (bid.auctionId !== auctionId) return;
+      if (bidsRef.current.some((b) => b.id === bid.id)) return;
+
+      setBids((prev) => [bid, ...prev]);
+      setNewBidId(bid.id);
+    };
+
+    connection.on("BidPlaced", handleBidPlaced);
+
+    return () => {
+      connection.off("BidPlaced", handleBidPlaced);
+    };
+  }, [connection, auctionId]);
 
   return (
     <div className="overflow-y-auto space-y-4 max-h-[60vh] scrollbar-none">
