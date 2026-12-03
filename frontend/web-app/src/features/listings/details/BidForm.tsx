@@ -18,7 +18,7 @@ type Props = {
 };
 
 export default function BidForm({ auctionId, highBid, isLoggedIn }: Props) {
-  const { control, handleSubmit, setValue } = useForm({
+  const { control, handleSubmit } = useForm({
     values: {
       amount: highBid + 100,
     },
@@ -32,8 +32,6 @@ export default function BidForm({ auctionId, highBid, isLoggedIn }: Props) {
         title: result.status.toString(),
         description: result.error,
       });
-    } else {
-      setValue("amount", highBid + 100);
     }
   };
 
