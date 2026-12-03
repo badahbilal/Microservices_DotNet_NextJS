@@ -1,20 +1,42 @@
+using System.Globalization;
 using AuctionService.Data;
 using AuctionService.DTOs;
 using AuctionService.Entities;
+using Contracts;
 using Mapster;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using Wolverine.EntityFrameworkCore;
 
 namespace AuctionService.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class AuctionsController(AuctionDbContext context) : ControllerBase
+public class AuctionsController(
+    AuctionDbContext context,
+    IDbContextOutbox<AuctionDbContext> outbox) : ControllerBase
 {
     [HttpGet]
-    public async Task<ActionResult<List<AuctionDto>>> GetAuctions()
+    public async Task<ActionResult<List<AuctionDto>>> GetAuctions(string? date)
     {
-        return await context.Auctions
+        var query = context.Auctions.AsQueryable();
+
+        if (!string.IsNullOrEmpty(date))
+        {
+            if (!DateTime.TryParse(
+                date,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal,
+                out var parsedDate))
+            {
+                return BadRequest("Invalid date");
+            }
+
+            query = query.Where(x => x.UpdatedAt > parsedDate);
+        }
+
+        return await query
             .OrderBy(x => x.Item.Make)
             .ThenBy(x => x.Item.Model)
             .ProjectToType<AuctionDto>()
@@ -34,25 +56,30 @@ public class AuctionsController(AuctionDbContext context) : ControllerBase
         return auction;
     }
 
+    [Authorize]
     [HttpPost]
     public async Task<ActionResult<AuctionDto>> CreateAuction(CreateAuctionDto createAuctionDto)
     {
         var auction = createAuctionDto.Adapt<Auction>();
 
-        // TODO: add current user as seller
-        auction.Seller = "todo: seller";
+        auction.Seller = User.Identity?.Name
+            ?? throw new Exception("User has not been authenticated");
 
         context.Auctions.Add(auction);
 
-        await context.SaveChangesAsync();
+        var newAuction = auction.Adapt<AuctionDto>();
+
+        await outbox.PublishAsync(newAuction.Adapt<AuctionCreated>());
+
+        await outbox.SaveChangesAndFlushMessagesAsync();
 
         return CreatedAtAction(
             nameof(GetAuctionById),
             new { id = auction.Id },
-            auction.Adapt<AuctionDto>()
-        );
+            newAuction);
     }
 
+    [Authorize]
     [HttpPut("{id}")]
     public async Task<ActionResult> UpdateAuction(string id, UpdateAuctionDto updateAuctionDto)
     {
@@ -72,15 +99,20 @@ public class AuctionsController(AuctionDbContext context) : ControllerBase
             return BadRequest("Cannot update an auction that has bids");
         }
 
-        // TODO: check seller == user
+        if (auction.Seller != User.Identity?.Name) return Forbid();
 
         updateAuctionDto.Adapt(auction.Item);
 
-        await context.SaveChangesAsync();
+        auction.UpdatedAt = DateTime.UtcNow;
+
+        await outbox.PublishAsync(auction.Adapt<AuctionUpdated>());
+
+        await outbox.SaveChangesAndFlushMessagesAsync();
 
         return NoContent();
     }
 
+    [Authorize]
     [HttpDelete("{id}")]
     public async Task<ActionResult> DeleteAuction(string id)
     {
@@ -90,12 +122,22 @@ public class AuctionsController(AuctionDbContext context) : ControllerBase
 
         if (auction.CurrentHighBid > 0) return BadRequest("Cannot delete auction that has bids");
 
-        // TODO: check seller == user.Identity.Name
+        if (auction.Seller != User.Identity?.Name) return Forbid();
 
         context.Auctions.Remove(auction);
 
-        await context.SaveChangesAsync();
+        await outbox.PublishAsync(new AuctionDeleted { Id = auction.Id });
+    
+        await outbox.SaveChangesAndFlushMessagesAsync();
 
         return NoContent();
+    }
+    
+    [Authorize]
+    [HttpPost("test")]
+    public ActionResult<string> AuthTest()
+    {
+        var name = User.Identity?.Name;
+        return Ok($"{name} has been authenticated");
     }
 }

@@ -1,0 +1,28 @@
+using Contracts;
+using Mapster;
+using Meilisearch;
+using SearchService.Models;
+
+namespace SearchService.Handlers;
+
+public class AuctionCreatedHandler
+{
+    private static readonly HashSet<string> FailedOnce = [];
+
+    public async Task Handle(AuctionCreated message, MeilisearchClient client)
+    {
+        if (message.Make == "FailAlways")
+        {
+            throw new TransientSearchException($"Simulated always failure for message {message.Id}");
+        }
+
+        if (message.Make == "FailOnce" && FailedOnce.Add(message.Id))
+        {
+            throw new TransientSearchException($"Simulated failure for message {message.Id}");
+        }
+
+        var item = message.Adapt<Item>();
+
+        await client.Index("items").AddDocumentsAsync([item]);
+    }
+}
