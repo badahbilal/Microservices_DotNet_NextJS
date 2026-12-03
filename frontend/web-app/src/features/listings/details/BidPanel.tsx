@@ -8,7 +8,7 @@ import {
 import { Auction, Bid } from "@/lib/types";
 import { usdFormatter } from "@/lib/utils";
 import BidForm from "./BidForm";
-import BidItem from "./BidItem";
+import BidHistory from "./BidHistory";
 
 type Props = {
   auction: Auction;
@@ -29,11 +29,9 @@ export default function BidPanel({ auction, bids }: Props) {
           Minimum next bid is {usdFormatter.format(highBid + 100)}
         </CardDescription>
       </CardHeader>
-      <CardContent className="space-y-4 px-5 pb-5 overflow-y-auto">
+      <CardContent className="space-y-4 px-5 pb-5">
         <BidForm auctionId={auction.id} highBid={highBid} />
-        {bids.map((bid) => (
-          <BidItem key={bid.id} bid={bid} />
-        ))}
+        <BidHistory bids={bids} />
       </CardContent>
     </Card>
   );
