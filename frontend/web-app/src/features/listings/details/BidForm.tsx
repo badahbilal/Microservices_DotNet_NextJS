@@ -14,9 +14,10 @@ import { placeBidForAuction } from "../actions";
 type Props = {
   auctionId: string;
   highBid: number;
+  isLoggedIn: boolean;
 };
 
-export default function BidForm({ auctionId, highBid }: Props) {
+export default function BidForm({ auctionId, highBid, isLoggedIn }: Props) {
   const { control, handleSubmit, setValue } = useForm({
     values: {
       amount: highBid + 100,
@@ -56,8 +57,12 @@ export default function BidForm({ auctionId, highBid }: Props) {
           </Field>
         )}
       />
-      <Button type="submit" className="w-full rounded-lg">
-        Place Bid
+      <Button
+        type="submit"
+        className="w-full rounded-lg"
+        disabled={!isLoggedIn}
+      >
+        {isLoggedIn ? "Place Bid" : "Log in to place a bid"}
       </Button>
     </form>
   );
