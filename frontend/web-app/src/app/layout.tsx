@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/nav/Navbar";
 import { Toaster } from "@/components/ui/toast";
+import LiveNotifications from "@/context/LiveNotifications";
 import { SignalRProvider } from "@/context/SignalRContext";
 import { cn } from "@/lib/utils";
 
@@ -27,6 +28,7 @@ export default function RootLayout({
             {children}
           </main>
           <Toaster />
+          <LiveNotifications />
         </SignalRProvider>
       </body>
     </html>
