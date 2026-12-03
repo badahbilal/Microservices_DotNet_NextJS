@@ -29,6 +29,7 @@ export default function AuctionCard({ auction }: Props) {
           </div>
           <div className="absolute top-2 left-2">
             <CurrentHighBidBadge
+              auctionId={auction.id}
               amount={auction.currentHighBid}
               reservePrice={auction.reservePrice}
             />
