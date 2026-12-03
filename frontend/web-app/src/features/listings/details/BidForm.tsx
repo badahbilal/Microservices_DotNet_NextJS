@@ -9,6 +9,7 @@ import {
   InputGroupInput,
 } from "@/components/ui/input-group";
 import { toastManager } from "@/components/ui/toast";
+import { useAuctionStatus } from "@/context/AuctionStatusContext";
 import { placeBidForAuction } from "../actions";
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
 };
 
 export default function BidForm({ auctionId, highBid, isLoggedIn }: Props) {
+  const { finished } = useAuctionStatus();
   const { control, handleSubmit } = useForm({
     values: {
       amount: highBid + 100,
@@ -25,6 +27,8 @@ export default function BidForm({ auctionId, highBid, isLoggedIn }: Props) {
   });
 
   const onSubmit = async (data: FieldValues) => {
+    if (finished) return;
+
     const result = await placeBidForAuction(auctionId, +data.amount);
     if (!result.ok) {
       toastManager.add({
@@ -58,9 +62,13 @@ export default function BidForm({ auctionId, highBid, isLoggedIn }: Props) {
       <Button
         type="submit"
         className="w-full rounded-lg"
-        disabled={!isLoggedIn}
+        disabled={!isLoggedIn || finished}
       >
-        {isLoggedIn ? "Place Bid" : "Log in to place a bid"}
+        {finished
+          ? "Auction finished"
+          : isLoggedIn
+            ? "Place Bid"
+            : "Log in to place a bid"}
       </Button>
     </form>
   );

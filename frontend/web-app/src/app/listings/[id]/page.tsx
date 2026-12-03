@@ -1,4 +1,5 @@
 import { buttonVariants } from "@/components/ui/button";
+import { AuctionStatusProvider } from "@/context/AuctionStatusContext";
 import {
   getBidsForListing,
   getListingDetails,
@@ -28,50 +29,52 @@ export default async function ListingDetailedPage(
   const { data: bids } = bidResult;
 
   return (
-    <div className="flex flex-col">
-      <div className="flex justify-between">
-        <div className="flex items-center gap-3">
-          <h3 className="text-2xl font-semibold">
-            {auction.make} {auction.model}
-          </h3>
-          {user?.username === auction.seller && (
-            <>
-              <Link
-                className={buttonVariants({ variant: "outline" })}
-                href={`/listings/${auction.id}/edit`}
-              >
-                Edit listing
-              </Link>
-              <DeleteButton auction={auction} />
-            </>
-          )}
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="text-muted-foreground uppercase">
-            Time remaining
-          </span>
-          <CountdownTimer auctionEnd={auction.auctionEnd} />
-        </div>
-      </div>
-
-      <div className="flex gap-6 mt-3">
-        <div className="flex w-1/2 flex-col">
-          <CarImage imageUrl={auction.imageUrl} thumbnail={false} />
-          <div className="flex flex-col gap-3 mt-3">
-            <div className="flex gap-3">
-              <MetaCard label="Mileage" value={auction.mileage} />
-              <MetaCard label="Color" value={auction.color} />
-              <MetaCard label="Year" value={auction.year} />
-              <MetaCard label="Seller" value={auction.seller} />
-            </div>
-            <MetaCard label="Description" value={auction.description} />
+    <AuctionStatusProvider>
+      <div className="flex flex-col">
+        <div className="flex justify-between">
+          <div className="flex items-center gap-3">
+            <h3 className="text-2xl font-semibold">
+              {auction.make} {auction.model}
+            </h3>
+            {user?.username === auction.seller && (
+              <>
+                <Link
+                  className={buttonVariants({ variant: "outline" })}
+                  href={`/listings/${auction.id}/edit`}
+                >
+                  Edit listing
+                </Link>
+                <DeleteButton auction={auction} />
+              </>
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            <span className="text-muted-foreground uppercase">
+              Time remaining
+            </span>
+            <CountdownTimer auctionEnd={auction.auctionEnd} />
           </div>
         </div>
 
-        <div className="flex flex-col w-1/2">
-          <BidPanel auction={auction} bids={bids} />
+        <div className="flex gap-6 mt-3">
+          <div className="flex w-1/2 flex-col">
+            <CarImage imageUrl={auction.imageUrl} thumbnail={false} />
+            <div className="flex flex-col gap-3 mt-3">
+              <div className="flex gap-3">
+                <MetaCard label="Mileage" value={auction.mileage} />
+                <MetaCard label="Color" value={auction.color} />
+                <MetaCard label="Year" value={auction.year} />
+                <MetaCard label="Seller" value={auction.seller} />
+              </div>
+              <MetaCard label="Description" value={auction.description} />
+            </div>
+          </div>
+
+          <div className="flex flex-col w-1/2">
+            <BidPanel auction={auction} bids={bids} />
+          </div>
         </div>
       </div>
-    </div>
+    </AuctionStatusProvider>
   );
 }

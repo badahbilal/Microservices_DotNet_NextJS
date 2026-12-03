@@ -3,19 +3,24 @@
 import clsx from "clsx";
 import { useState } from "react";
 import { useTimer } from "react-timer-hook";
+import { useAuctionStatus } from "@/context/AuctionStatusContext";
 
 type Props = {
   auctionEnd: string;
 };
 
 export default function CountdownTimer({ auctionEnd }: Props) {
+  const { setFinished } = useAuctionStatus();
   const [expired, setExpired] = useState(
     auctionEnd < new Date().toISOString()
   );
 
   const { days, hours, minutes, seconds } = useTimer({
     expiryTimestamp: new Date(auctionEnd),
-    onExpire: () => setExpired(true),
+    onExpire: () => {
+      setExpired(true);
+      setFinished(true);
+    },
   });
 
   return (
