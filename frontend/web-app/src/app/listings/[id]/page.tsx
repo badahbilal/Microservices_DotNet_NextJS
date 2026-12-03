@@ -27,9 +27,11 @@ export default async function ListingDetailedPage(
 
   const { data: auction } = result;
   const { data: bids } = bidResult;
+  const isFinished =
+    auction.status !== "Live" || new Date(auction.auctionEnd) <= new Date();
 
   return (
-    <AuctionStatusProvider>
+    <AuctionStatusProvider initialFinished={isFinished}>
       <div className="flex flex-col">
         <div className="flex justify-between">
           <div className="flex items-center gap-3">

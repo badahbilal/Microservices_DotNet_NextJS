@@ -16,8 +16,14 @@ const noop: AuctionStatusContextValue = {
   setFinished: () => {},
 };
 
-export function AuctionStatusProvider({ children }: { children: ReactNode }) {
-  const [finished, setFinished] = useState(false);
+export function AuctionStatusProvider({
+  children,
+  initialFinished = false,
+}: {
+  children: ReactNode;
+  initialFinished?: boolean;
+}) {
+  const [finished, setFinished] = useState(initialFinished);
 
   return (
     <AuctionStatusContext.Provider value={{ finished, setFinished }}>

@@ -1,7 +1,7 @@
 "use client";
 
 import clsx from "clsx";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTimer } from "react-timer-hook";
 import { useAuctionStatus } from "@/context/AuctionStatusContext";
 
@@ -14,6 +14,12 @@ export default function CountdownTimer({ auctionEnd }: Props) {
   const [expired, setExpired] = useState(
     auctionEnd < new Date().toISOString()
   );
+
+  useEffect(() => {
+    if (expired) {
+      setFinished(true);
+    }
+  }, [expired, setFinished]);
 
   const { days, hours, minutes, seconds } = useTimer({
     expiryTimestamp: new Date(auctionEnd),
